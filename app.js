@@ -3,6 +3,8 @@
   const API_BASE = window.TOPUPES_API_BASE || 'https://api.topupes.store';
   // Update SUPPORT_WA_NUMBER to your official TopUpEs WhatsApp Business number (digits only)
   const SUPPORT_WA_NUMBER = window.TOPUPES_SUPPORT_WA || '97459976456';
+  const THEME_STORAGE_KEY = 'topup_portal_theme';
+  const RING_CIRCUMFERENCE = 289;
 
   const CHECKLIST_KEYS = [
     'email_changed',
@@ -20,11 +22,16 @@
       netErr: 'تعذر الاتصال بالخادم حالياً. يرجى المحاولة مرة أخرى.',
       orderPrefix: 'الطلب #',
       hubHeaderBadge: 'ملف الولاء والضمان',
+      themeToDark: 'التبديل إلى الوضع الداكن',
+      themeToLight: 'التبديل إلى الوضع الفاتح',
       tabWarranty: 'الضمان وتأمين الحساب',
       tabLoyalty: 'نقاطي والولاء',
       ptsUnit: 'نقطة',
       qarUnit: 'ر.ق',
       heroTitle: (h) => `مؤقت الضمان وتأمين الحساب (${h} ساعة)`,
+      ringTotal: (h) => `${h} س`,
+      ringSecured: 'مؤمّن',
+      ringExpired: 'منتهي',
       hours: 'ساعة',
       mins: 'دقيقة',
       secs: 'ثانية',
@@ -61,7 +68,7 @@
       teaserCta: 'عرض التفاصيل ←',
       teaserEarned: (p) => `+${p} نقطة من هذا الطلب`,
       loyHeroLabel: 'إجمالي رصيد نقاطك',
-      loyHeroQar: (q) => `القيمة النقدية المكافئة: ${q} ر.ق`,
+      loyHeroQar: (q) => `(${q} ر.ق)`,
       loyOrderEarned: (p) => `كسبت +${p} نقطة من هذا الطلب`,
       loyRule: (rate) => `فئتك تمنحك ${rate} نقطة لكل 50 ر.ق · كل 100 نقطة = 2.00 ر.ق خصم`,
       loyRedeemTitle: (q) => `لديك رصيد جاهز للاستبدال بقيمة ${q} ر.ق!`,
@@ -160,11 +167,16 @@
       netErr: 'Could not reach the server right now. Please try again shortly.',
       orderPrefix: 'Order #',
       hubHeaderBadge: 'Customer Loyalty Hub',
+      themeToDark: 'Switch to dark mode',
+      themeToLight: 'Switch to light mode',
       tabWarranty: 'Warranty & Security',
       tabLoyalty: 'My Loyalty',
       ptsUnit: 'pts',
       qarUnit: 'QAR',
       heroTitle: (h) => `${h}-Hour Warranty & Security Timer`,
+      ringTotal: (h) => `${h}h`,
+      ringSecured: 'Secured',
+      ringExpired: 'Ended',
       hours: 'HOURS',
       mins: 'MINS',
       secs: 'SECS',
@@ -201,7 +213,7 @@
       teaserCta: 'View Details →',
       teaserEarned: (p) => `+${p} pts from this order`,
       loyHeroLabel: 'Total Points Balance',
-      loyHeroQar: (q) => `Equivalent Cash Value: ${q} QAR`,
+      loyHeroQar: (q) => `(${q} QAR)`,
       loyOrderEarned: (p) => `Earned +${p} pts from this purchase`,
       loyRule: (rate) => `Your tier earns ${rate} pts per 50 QAR · 100 pts = 2.00 QAR discount`,
       loyRedeemTitle: (q) => `You have ${q} QAR ready to redeem!`,
@@ -298,6 +310,7 @@
     mode: 'order', // 'order' (?t=) or 'hub' (?c=)
     token: '',
     lang: 'ar',
+    theme: 'light',
     activeSection: 'warranty',
     order: null,
     hub: null,
@@ -314,12 +327,48 @@
     return I18N[state.lang] || I18N.ar;
   }
 
+  // ================= THEME TOGGLE (LIGHT DEFAULT + DEEP SLATE DARK) =================
+  function loadSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  }
+
+  function applyTheme(nextTheme, persist) {
+    state.theme = nextTheme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const isDark = state.theme === 'dark';
+
+    const btn = $('themeToggleBtn');
+    const moon = $('themeIconMoon');
+    const sun = $('themeIconSun');
+    if (btn) {
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      const lbl = isDark ? t().themeToLight : t().themeToDark;
+      btn.setAttribute('aria-label', lbl);
+      btn.setAttribute('title', lbl);
+    }
+    if (moon) moon.classList.toggle('hidden', isDark);
+    if (sun) sun.classList.toggle('hidden', !isDark);
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
   function showToast(msg) {
     const el = $('portalToast');
     el.textContent = msg;
-    el.classList.remove('hidden');
+    el.classList.add('is-visible');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    el._t = setTimeout(() => el.classList.remove('is-visible'), 2500);
   }
 
   async function copyToClipboard(text) {
@@ -396,6 +445,9 @@
     $('langEnBtn').classList.toggle('active', state.lang === 'en');
     $('supportLinkText').textContent = t().supportLink;
 
+    // Refresh localized theme button tooltip
+    applyTheme(state.theme, false);
+
     let msg;
     if (state.mode === 'order' && state.order) {
       msg =
@@ -468,7 +520,7 @@
       const left = document.createElement('span');
       left.textContent = '✓ ' + stepLabels[k];
       const right = document.createElement('span');
-      right.className = 'pill-mini pill-mini-secured';
+      right.className = 'badge badge-emerald';
       right.textContent = chk[k] !== false ? dict.stepDone : dict.stepPending;
       row.append(left, right);
       stepsContainer.appendChild(row);
@@ -496,6 +548,8 @@
     const dict = t();
     const now = nowSynced();
     const isSecured = Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed';
+    const warrantyHours = Number(o.warranty_hours || 72);
+    const totalSecs = Math.max(1, warrantyHours * 3600);
     const rem = Math.max(0, o.warranty_expires_at - now);
 
     const hrs = Math.floor(rem / 3600);
@@ -511,21 +565,59 @@
 
     const heroCard = $('heroCard');
     const pill = $('heroPill');
-    pill.className = 'hero-pill';
-    heroCard.classList.remove('is-expired');
+    const ring = $('countdownRingProgress');
+    const ringPct = $('countdownRingPercent');
+    const ringSub = $('countdownRingSub');
+
+    heroCard.classList.remove('is-expired', 'is-secured');
+    pill.className = 'badge';
+    if (ring) {
+      ring.classList.remove('is-warning', 'is-urgent', 'is-secured');
+    }
 
     if (isSecured) {
-      pill.classList.add('pill-secured');
+      heroCard.classList.add('is-secured');
+      pill.classList.add('badge-emerald');
       $('heroPillText').textContent = dict.pillSecured;
       $('heroSub').textContent = dict.heroSubSecured;
+      if (ring) {
+        ring.classList.add('is-secured');
+        ring.style.strokeDashoffset = '0';
+      }
+      if (ringPct) ringPct.textContent = '✓';
+      if (ringSub) ringSub.textContent = dict.ringSecured;
     } else if (rem > 0) {
+      const ratio = Math.max(0, Math.min(1, rem / totalSecs));
+      const pctNum = Math.max(1, Math.round(ratio * 100));
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+
+      if (rem <= 6 * 3600) {
+        pill.classList.add('badge-danger');
+        if (ring) ring.classList.add('is-urgent');
+      } else if (rem <= 24 * 3600) {
+        pill.classList.add('badge-amber');
+        if (ring) ring.classList.add('is-warning');
+      } else {
+        pill.classList.add('badge-emerald');
+      }
+
+      if (ring) ring.style.strokeDashoffset = offset.toFixed(1);
+      if (ringPct) ringPct.textContent = pctNum + '%';
+      if (ringSub) ringSub.textContent = dict.ringTotal(warrantyHours);
+
       $('heroPillText').textContent = hrs >= 1 ? dict.pillActive(hrs) : dict.pillActiveMins(Math.max(1, mins));
       $('heroSub').textContent = dict.heroSubActive;
     } else {
       heroCard.classList.add('is-expired');
-      pill.classList.add('pill-expired');
+      pill.classList.add('badge-danger');
       $('heroPillText').textContent = dict.pillExpired;
       $('heroSub').textContent = dict.heroSubExpired;
+      if (ring) {
+        ring.classList.add('is-urgent');
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      }
+      if (ringPct) ringPct.textContent = '0%';
+      if (ringSub) ringSub.textContent = dict.ringExpired;
     }
 
     // Early-Bird 24h eligibility banner before confirm
@@ -540,7 +632,8 @@
 
   function applyVipPillStyle(el, tier) {
     const key = (tier && tier.key) || 'bronze';
-    el.className = 'vip-pill' + (key === 'gold' ? ' tier-gold' : key === 'silver' ? ' tier-silver' : '');
+    const tierClass = key === 'gold' ? 'badge-gold' : key === 'silver' ? 'badge-silver' : 'badge-bronze';
+    el.className = 'badge ' + tierClass;
     const lbl = state.lang === 'ar' ? (tier?.label_ar || 'برونزي') : (tier?.label_en || 'Bronze');
     el.textContent = t().hubTierLabel(lbl);
   }
@@ -588,7 +681,7 @@
     $('teaserBalance').textContent = bal + ' ' + dict.ptsUnit + ' (' + balQar + ' ' + dict.qarUnit + ')';
     $('teaserArrow').textContent = dict.teaserCta;
     $('teaserBarFill').style.width = Math.max(4, progressPct) + '%';
-    $('teaserBarFill').classList.toggle('complete', bal >= 100);
+    $('teaserBarFill').classList.toggle('is-emerald', bal >= 100);
     $('teaserSub').textContent = bal >= 100 ? dict.loyRedeemTitle(redeemQar) : dict.loyMilestoneSubLeft(leftToNext);
 
     $('loyHeroLabel').textContent = dict.loyHeroLabel;
@@ -611,7 +704,7 @@
     $('loyMilestoneTitle').textContent = bal < 100 ? dict.loyMilestoneFirst : dict.loyMilestoneNext;
     $('loyMilestonePct').textContent = progressPct + '%';
     $('loyMilestoneFill').style.width = Math.max(2, progressPct) + '%';
-    $('loyMilestoneFill').classList.toggle('complete', canRedeem);
+    $('loyMilestoneFill').classList.toggle('is-emerald', canRedeem);
     $('loyMilestoneSub').textContent = dict.loyMilestoneSubLeft(leftToNext);
 
     $('loyHistoryTitle').textContent = dict.loyHistoryTitle;
@@ -633,10 +726,10 @@
 
     for (const h of items) {
       const row = document.createElement('div');
-      row.className = 'history-row';
+      row.className = 'ledger-row';
 
       const left = document.createElement('div');
-      left.className = 'history-left';
+      left.className = 'ledger-left';
       const title = document.createElement('strong');
       const srcKey = h.source || h.type;
       title.textContent = dict.ledgerTypes[srcKey] || dict.ledgerTypes[h.type] || h.type;
@@ -644,13 +737,13 @@
 
       if (h.note) {
         const noteEl = document.createElement('div');
-        noteEl.className = 'history-note';
+        noteEl.className = 'ledger-note';
         noteEl.textContent = h.note;
         left.appendChild(noteEl);
       }
 
       const dt = document.createElement('div');
-      dt.className = 'history-date';
+      dt.className = 'ledger-date';
       let dtText = formatDateIso(h.created_at);
       if (showBalanceAfter && h.balance_after !== undefined) {
         dtText += ' · ' + dict.hubBalanceAfter(h.balance_after);
@@ -659,11 +752,11 @@
       left.appendChild(dt);
 
       const right = document.createElement('div');
-      right.className = 'history-delta ' + (h.points_delta >= 0 ? 'delta-pos' : 'delta-neg');
+      right.className = 'ledger-right tabular-nums ' + (h.points_delta >= 0 ? 'ledger-delta-pos' : 'ledger-delta-neg');
       const deltaSpan = document.createElement('span');
       deltaSpan.textContent = (h.points_delta > 0 ? '+' : '') + h.points_delta + ' ' + dict.ptsUnit;
       const qarSpan = document.createElement('span');
-      qarSpan.className = 'history-qar';
+      qarSpan.className = 'ledger-qar';
       qarSpan.textContent =
         (h.points_delta < 0 && state.lang === 'ar' ? 'خصم ' : '') +
         Number(h.qar_value || 0).toFixed(2) +
@@ -707,7 +800,7 @@
     const doneCount = CHECKLIST_KEYS.filter((k) => Boolean(o.checklist[k])).length;
     const fill = $('checklistBarFill');
     fill.style.width = doneCount * 25 + '%';
-    fill.classList.toggle('complete', doneCount === 4);
+    fill.classList.toggle('is-emerald', doneCount === 4);
     $('checklistSummary').textContent = dict.progress(doneCount);
 
     const stepLabels = dict.stepsByType[o.service_type] || dict.stepsByType.default;
@@ -718,7 +811,7 @@
       const checked = Boolean(o.checklist[key]);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'check-item' + (checked ? ' checked' : '');
+      btn.className = 'checklist-item' + (checked ? ' is-checked' : '');
       btn.setAttribute('role', 'checkbox');
       btn.setAttribute('aria-checked', checked ? 'true' : 'false');
       btn.disabled = locked;
@@ -874,7 +967,14 @@
     const leftMilestone = bal < 100 ? (100 - bal) : Number(c.points_to_next_milestone || (100 - (bal % 100)));
     const pct = bal < 100 ? Math.min(100, bal) : (bal % 100);
 
-    $('hubBalancePts').textContent = bal + ' ' + dict.ptsUnit + ' = ' + balQar + ' ' + dict.qarUnit;
+    const hubPtsEl = $('hubBalancePts');
+    hubPtsEl.textContent = '';
+    hubPtsEl.append(document.createTextNode(bal + ' ' + dict.ptsUnit));
+    const qarInline = document.createElement('span');
+    qarInline.className = 'points-qar-sub';
+    qarInline.textContent = '= ' + balQar + ' ' + dict.qarUnit;
+    hubPtsEl.appendChild(qarInline);
+
     $('hubBalanceQar').textContent = dict.loyRule(c.tier?.points_per_50_qar || 30);
 
     $('hubRewardFill').style.width = Math.max(4, pct) + '%';
@@ -919,6 +1019,7 @@
     const pastBox = $('hubPastOrdersList');
     activeBox.textContent = '';
     pastBox.textContent = '';
+    pastBox.classList.toggle('orders-group-gap', activeOrders.length > 0 && pastOrders.length > 0);
 
     if (totalOrders === 0) {
       const empty = document.createElement('div');
@@ -929,25 +1030,28 @@
       const now = nowSynced();
       for (const ao of activeOrders) {
         const card = document.createElement('div');
-        card.className = 'hub-order-item active-warranty';
+        card.className = 'order-row is-active-warranty';
+
+        const main = document.createElement('div');
+        main.className = 'order-row-main';
 
         const top = document.createElement('div');
-        top.className = 'hub-order-top';
+        top.className = 'order-row-top';
         const ref = document.createElement('span');
-        ref.className = 'hub-order-ref';
+        ref.className = 'order-ref-mono';
         ref.textContent = '#' + ao.order_ref;
         const timerPill = document.createElement('span');
-        timerPill.className = 'pill-mini pill-mini-active';
+        timerPill.className = 'badge badge-amber tabular-nums';
         timerPill.setAttribute('data-hub-exp', String(ao.expires_at));
         timerPill.textContent = dict.hubActivePill(formatHms(ao.expires_at - now));
         top.append(ref, timerPill);
 
         const title = document.createElement('div');
-        title.className = 'hub-order-title';
+        title.className = 'order-row-title';
         title.textContent = ao.product_name;
 
         const meta = document.createElement('div');
-        meta.className = 'hub-order-meta';
+        meta.className = 'order-row-meta tabular-nums';
         const chkSpan = document.createElement('span');
         chkSpan.textContent = (ao.checklist_completed || 0) + '/4';
         const ptsSpan = document.createElement('span');
@@ -957,15 +1061,15 @@
           (ebOpen ? ' · ⚡ +15' : '');
         meta.append(chkSpan, ptsSpan);
 
-        card.append(top, title, meta);
+        main.append(top, title, meta);
+        card.appendChild(main);
 
         if (ao.tracking_url) {
           const act = document.createElement('div');
-          act.className = 'hub-order-actions';
+          act.className = 'order-row-actions';
           const a = document.createElement('a');
           a.href = ao.tracking_url;
-          a.className = 'btn-mini-burgundy';
-          a.style.width = '100%';
+          a.className = 'btn btn-primary btn-sm btn-full';
           a.textContent = dict.hubOpenChecklistBtn;
           act.appendChild(a);
           card.appendChild(act);
@@ -975,25 +1079,28 @@
 
       for (const po of pastOrders) {
         const card = document.createElement('div');
-        card.className = 'hub-order-item';
+        card.className = 'order-row';
+
+        const main = document.createElement('div');
+        main.className = 'order-row-main';
 
         const top = document.createElement('div');
-        top.className = 'hub-order-top';
+        top.className = 'order-row-top';
         const ref = document.createElement('span');
-        ref.className = 'hub-order-ref';
+        ref.className = 'order-ref-mono';
         ref.textContent = '#' + po.order_ref;
         const stPill = document.createElement('span');
         const isSec = po.status === 'secured';
-        stPill.className = 'pill-mini ' + (isSec ? 'pill-mini-secured' : 'pill-mini-expired');
+        stPill.className = 'badge ' + (isSec ? 'badge-emerald' : 'badge-silver');
         stPill.textContent = isSec ? dict.hubSecuredPill : dict.hubExpiredPill;
         top.append(ref, stPill);
 
         const title = document.createElement('div');
-        title.className = 'hub-order-title';
+        title.className = 'order-row-title';
         title.textContent = po.product_name;
 
         const meta = document.createElement('div');
-        meta.className = 'hub-order-meta';
+        meta.className = 'order-row-meta tabular-nums';
         const dtSpan = document.createElement('span');
         dtSpan.textContent = formatDateSec(po.confirmed_at || po.delivered_at);
         const ptsSpan = document.createElement('span');
@@ -1001,21 +1108,22 @@
         ptsSpan.textContent = totOrderPts > 0 ? '+' + totOrderPts + ' ' + dict.ptsUnit : Number(po.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit;
         meta.append(dtSpan, ptsSpan);
 
-        card.append(top, title, meta);
+        main.append(top, title, meta);
+        card.appendChild(main);
 
         const act = document.createElement('div');
-        act.className = 'hub-order-actions';
+        act.className = 'order-row-actions';
         if (isSec && po.verification_hash) {
           const btnCert = document.createElement('button');
           btnCert.type = 'button';
-          btnCert.className = 'btn-mini-outline';
+          btnCert.className = 'btn btn-secondary btn-sm';
           btnCert.textContent = dict.printCertBtn;
           btnCert.addEventListener('click', () => openPrintableCertificate(po));
           act.appendChild(btnCert);
         } else if (!isSec && po.tracking_url) {
           const a = document.createElement('a');
           a.href = po.tracking_url;
-          a.className = 'btn-mini-burgundy';
+          a.className = 'btn btn-primary btn-sm';
           a.textContent = dict.hubOpenChecklistBtn;
           act.appendChild(a);
         }
@@ -1074,6 +1182,8 @@
 
   // ================= INIT & LISTENERS =================
   async function init() {
+    applyTheme(loadSavedTheme(), false);
+
     const params = new URLSearchParams(window.location.search);
     const hubToken = (params.get('c') || '').trim();
     const orderToken = (params.get('t') || '').trim();
@@ -1139,6 +1249,10 @@
       showError(t().netErr);
     }
   }
+
+  $('themeToggleBtn').addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+  });
 
   $('langArBtn').addEventListener('click', () => {
     state.lang = 'ar';
