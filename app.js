@@ -1,7 +1,7 @@
 (function () {
   // Update API_BASE to your deployed Cloudflare Worker domain if different
   const API_BASE = window.TOPUPES_API_BASE || 'https://api.topupes.store';
-  // Update SUPPORT_WA_NUMBER to your official TopUpes WhatsApp Business number (digits only)
+  // Update SUPPORT_WA_NUMBER to your official TopUpEs WhatsApp Business number (digits only)
   const SUPPORT_WA_NUMBER = window.TOPUPES_SUPPORT_WA || '97459976456';
 
   const CHECKLIST_KEYS = [
@@ -19,6 +19,10 @@
       notFound: 'لم نتمكن من العثور على هذا الطلب. تأكد من الرابط أو تواصل مع دعم topupes.store.',
       netErr: 'تعذر الاتصال بالخادم حالياً. يرجى المحاولة مرة أخرى.',
       orderPrefix: 'الطلب #',
+      tabWarranty: 'الضمان وتأمين الحساب',
+      tabLoyalty: 'نقاطي والولاء',
+      ptsUnit: 'نقطة',
+      qarUnit: 'ر.ق',
       heroTitle: (h) => `مؤقت الضمان وتأمين الحساب (${h} ساعة)`,
       hours: 'ساعة',
       mins: 'دقيقة',
@@ -47,6 +51,29 @@
       supportLink: 'تحتاج مساعدة؟ تواصل مع الدعم عبر واتساب',
       disputedTitle: 'هذا الطلب قيد المراجعة / النزاع',
       disputedText: 'تم إيقاف تعديل قائمة التحقق مؤقتاً. يرجى التواصل مع دعم topupes.store عبر واتساب.',
+      // Loyalty Section
+      teaserHeading: 'رصيد نقاط الولاء',
+      teaserCta: 'عرض التفاصيل ←',
+      teaserEarned: (p) => `+${p} نقطة من هذا الطلب`,
+      loyHeroLabel: 'إجمالي رصيد نقاطك',
+      loyHeroQar: (q) => `القيمة النقدية المكافئة: ${q} ر.ق`,
+      loyOrderEarned: (p) => `كسبت +${p} نقطة من هذا الطلب`,
+      loyRule: 'كل 50 ر.ق مشتريات = 30 نقطة · كل 100 نقطة = 2.00 ر.ق خصم',
+      loyRedeemTitle: (q) => `لديك رصيد جاهز للاستبدال بقيمة ${q} ر.ق!`,
+      loyRedeemDesc: (p, q) => `يمكنك استبدال ${p} نقطة الآن كخصم فوري بقيمة ${q} ر.ق على طلبك القادم.`,
+      loyRedeemWaBtn: 'استبدال النقاط عبر واتساب',
+      loyRedeemWaMsg: (ref, pts, qar) => `مرحباً دعم topupes.store، أرغب في استبدال ${pts} نقطة (${qar} ر.ق) في طلبي القادم. مرجع طلبي الأخير: ${ref}`,
+      loyMilestoneFirst: 'التقدم نحو أول مكافأة (100 نقطة = 2 ر.ق)',
+      loyMilestoneNext: 'التقدم نحو الـ 100 نقطة التالية (+2 ر.ق)',
+      loyMilestoneSubLeft: (left) => `متبقي ${left} نقطة للوصول إلى المكافأة التالية (2.00 ر.ق)`,
+      loyHistoryTitle: 'آخر حركات النقاط',
+      loyHistoryEmpty: 'لا توجد حركات نقاط مسجلة بعد.',
+      ledgerTypes: {
+        earn: 'اكتساب نقاط من طلب',
+        redeem: 'استبدال نقاط بخصم',
+        adjust: 'تعديل رصيد النقاط',
+        revoke: 'تعديل/إلغاء طلب'
+      },
       serviceTypes: {
         gaming_account: 'حساب ألعاب',
         streaming: 'اشتراك بث',
@@ -88,6 +115,10 @@
       notFound: 'We could not find this order. Please double-check your link or contact topupes.store support.',
       netErr: 'Could not reach the server right now. Please try again shortly.',
       orderPrefix: 'Order #',
+      tabWarranty: 'Warranty & Security',
+      tabLoyalty: 'My Loyalty',
+      ptsUnit: 'pts',
+      qarUnit: 'QAR',
       heroTitle: (h) => `${h}-Hour Warranty & Security Timer`,
       hours: 'HOURS',
       mins: 'MINS',
@@ -116,6 +147,29 @@
       supportLink: 'Need help? Chat with Support on WhatsApp',
       disputedTitle: 'Order Under Review / Disputed',
       disputedText: 'Checklist updates are locked while this order is under review. Please contact topupes.store support.',
+      // Loyalty Section
+      teaserHeading: 'Loyalty Points Balance',
+      teaserCta: 'View Details →',
+      teaserEarned: (p) => `+${p} pts from this order`,
+      loyHeroLabel: 'Total Points Balance',
+      loyHeroQar: (q) => `Equivalent Cash Value: ${q} QAR`,
+      loyOrderEarned: (p) => `Earned +${p} pts from this purchase`,
+      loyRule: 'Every 50 QAR spent = 30 pts · Every 100 pts = 2.00 QAR discount',
+      loyRedeemTitle: (q) => `You have ${q} QAR ready to redeem!`,
+      loyRedeemDesc: (p, q) => `Redeem ${p} points now for an instant ${q} QAR discount on your next order.`,
+      loyRedeemWaBtn: 'Redeem Points on WhatsApp',
+      loyRedeemWaMsg: (ref, pts, qar) => `Hello topupes.store support, I would like to redeem ${pts} points (${qar} QAR) on my next purchase. Recent order: ${ref}`,
+      loyMilestoneFirst: 'Progress to First Reward (100 pts = 2 QAR)',
+      loyMilestoneNext: 'Progress to Next 100-pt Reward (+2 QAR)',
+      loyMilestoneSubLeft: (left) => `${left} points left to unlock your next 2.00 QAR reward`,
+      loyHistoryTitle: 'Recent Points History',
+      loyHistoryEmpty: 'No points activity yet.',
+      ledgerTypes: {
+        earn: 'Points Earned',
+        redeem: 'Points Redeemed',
+        adjust: 'Balance Adjustment',
+        revoke: 'Order Adjustment'
+      },
       serviceTypes: {
         gaming_account: 'Gaming Account',
         streaming: 'Streaming Subscription',
@@ -155,6 +209,7 @@
   const state = {
     token: '',
     lang: 'ar',
+    activeSection: 'warranty',
     order: null,
     clockOffset: 0,
     busy: false
@@ -178,7 +233,7 @@
     return Math.floor(Date.now() / 1000) + state.clockOffset;
   }
 
-  function formatDate(sec) {
+  function formatDateSec(sec) {
     if (!sec) return '';
     try {
       return new Date(sec * 1000).toLocaleString(state.lang === 'ar' ? 'ar-QA' : 'en-US', {
@@ -193,6 +248,25 @@
     }
   }
 
+  function formatDateIso(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString(state.lang === 'ar' ? 'ar-QA' : 'en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return String(iso);
+    }
+  }
+
+  function buildSupportWaUrl(customMessage) {
+    if (!SUPPORT_WA_NUMBER) return 'https://topupes.store';
+    return 'https://wa.me/' + encodeURIComponent(SUPPORT_WA_NUMBER) + '?text=' + encodeURIComponent(customMessage);
+  }
+
   function applyDirection() {
     document.documentElement.lang = state.lang;
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
@@ -200,17 +274,23 @@
     $('langEnBtn').classList.toggle('active', state.lang === 'en');
     $('supportLinkText').textContent = t().supportLink;
 
-    const supportUrl = SUPPORT_WA_NUMBER
-      ? 'https://wa.me/' + encodeURIComponent(SUPPORT_WA_NUMBER) + '?text=' +
-        encodeURIComponent(
-          state.order
-            ? (state.lang === 'ar'
-                ? 'مرحباً دعم topupes.store، أحتاج مساعدة بخصوص الطلب ' + state.order.order_ref
-                : 'Hello topupes.store support, I need help with order ' + state.order.order_ref)
-            : 'Hello topupes.store support'
-        )
-      : 'https://topupes.store';
-    $('supportWaLink').setAttribute('href', supportUrl);
+    const msg = state.order
+      ? (state.lang === 'ar'
+          ? 'مرحباً دعم topupes.store، أحتاج مساعدة بخصوص الطلب ' + state.order.order_ref
+          : 'Hello topupes.store support, I need help with order ' + state.order.order_ref)
+      : 'Hello topupes.store support';
+    $('supportWaLink').setAttribute('href', buildSupportWaUrl(msg));
+  }
+
+  function switchPortalSection(sec) {
+    state.activeSection = sec;
+    const isLoy = sec === 'loyalty' && Boolean(state.order && state.order.loyalty);
+    $('panelWarranty').classList.toggle('hidden', isLoy);
+    $('panelLoyalty').classList.toggle('hidden', !isLoy);
+    $('tabBtnWarranty').classList.toggle('active', !isLoy);
+    $('tabBtnWarranty').setAttribute('aria-selected', !isLoy ? 'true' : 'false');
+    $('tabBtnLoyalty').classList.toggle('active', isLoy);
+    $('tabBtnLoyalty').setAttribute('aria-selected', isLoy ? 'true' : 'false');
   }
 
   function showError(msg) {
@@ -258,6 +338,114 @@
       $('heroPillText').textContent = dict.pillExpired;
       $('heroSub').textContent = dict.heroSubExpired;
     }
+  }
+
+  function renderLoyaltySection() {
+    const o = state.order;
+    const loy = o && o.loyalty;
+    const dict = t();
+
+    if (!loy) {
+      $('portalTabs').classList.add('hidden');
+      $('loyaltyTeaserBtn').classList.add('hidden');
+      switchPortalSection('warranty');
+      return;
+    }
+
+    const bal = Number(loy.total_points_balance || 0);
+    const balQar = Number(loy.balance_value_qar || 0).toFixed(2);
+    const earned = Number(loy.points_earned_this_order || 0);
+    const redeemPts = Number(loy.redeemable_points || Math.floor(bal / 100) * 100);
+    const redeemQar = Number(loy.redeemable_qar || ((redeemPts / 100) * 2)).toFixed(2);
+    const leftToNext = bal < 100 ? (100 - bal) : Number(loy.points_to_next_tier || (100 - (bal % 100)));
+    const progressPct = bal < 100 ? Math.min(100, bal) : (bal % 100);
+
+    // Top pill tabs
+    $('portalTabs').classList.remove('hidden');
+    $('tabBtnWarranty').textContent = dict.tabWarranty;
+    $('tabLoyaltyLabel').textContent = dict.tabLoyalty;
+    $('tabLoyaltyBadge').textContent = bal + ' ' + dict.ptsUnit;
+
+    // Teaser card on Warranty tab
+    $('loyaltyTeaserBtn').classList.remove('hidden');
+    $('teaserHeading').textContent = dict.teaserHeading;
+    $('teaserEarnedBadge').classList.toggle('hidden', earned <= 0);
+    if (earned > 0) $('teaserEarnedBadge').textContent = dict.teaserEarned(earned);
+    $('teaserBalance').textContent = bal + ' ' + dict.ptsUnit + ' (' + balQar + ' ' + dict.qarUnit + ')';
+    $('teaserArrow').textContent = dict.teaserCta;
+    $('teaserBarFill').style.width = Math.max(4, progressPct) + '%';
+    $('teaserBarFill').classList.toggle('complete', bal >= 100);
+    $('teaserSub').textContent = bal >= 100
+      ? dict.loyRedeemTitle(redeemQar)
+      : dict.loyMilestoneSubLeft(leftToNext);
+
+    // Loyalty Tab Hero
+    $('loyHeroLabel').textContent = dict.loyHeroLabel;
+    $('loyHeroBalance').textContent = bal + ' ' + dict.ptsUnit;
+    $('loyHeroQar').textContent = dict.loyHeroQar(balQar);
+    $('loyOrderEarnedPill').classList.toggle('hidden', earned <= 0);
+    if (earned > 0) $('loyOrderEarnedPill').textContent = dict.loyOrderEarned(earned);
+    $('loyRuleText').textContent = dict.loyRule;
+
+    // Ready to redeem card
+    const canRedeem = redeemPts >= 100;
+    $('loyRedeemReadyCard').classList.toggle('hidden', !canRedeem);
+    if (canRedeem) {
+      $('loyRedeemTitle').textContent = dict.loyRedeemTitle(redeemQar);
+      $('loyRedeemDesc').textContent = dict.loyRedeemDesc(redeemPts, redeemQar);
+      $('loyRedeemWaText').textContent = dict.loyRedeemWaBtn;
+      $('loyRedeemWaBtn').setAttribute(
+        'href',
+        buildSupportWaUrl(dict.loyRedeemWaMsg(o.order_ref, redeemPts, redeemQar))
+      );
+    }
+
+    // Milestone progress bar
+    $('loyMilestoneTitle').textContent = bal < 100 ? dict.loyMilestoneFirst : dict.loyMilestoneNext;
+    $('loyMilestonePct').textContent = progressPct + '%';
+    $('loyMilestoneFill').style.width = Math.max(2, progressPct) + '%';
+    $('loyMilestoneFill').classList.toggle('complete', canRedeem);
+    $('loyMilestoneSub').textContent = dict.loyMilestoneSubLeft(leftToNext);
+
+    // History list
+    $('loyHistoryTitle').textContent = dict.loyHistoryTitle;
+    const histBox = $('loyHistoryCard');
+    histBox.textContent = '';
+    const items = Array.isArray(loy.recent_history) ? loy.recent_history : [];
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = dict.loyHistoryEmpty;
+      histBox.appendChild(empty);
+    } else {
+      for (const h of items) {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const left = document.createElement('div');
+        left.className = 'history-left';
+        const title = document.createElement('strong');
+        title.textContent = dict.ledgerTypes[h.type] || h.type;
+        const dt = document.createElement('div');
+        dt.className = 'history-date';
+        dt.textContent = formatDateIso(h.created_at);
+        left.append(title, dt);
+
+        const right = document.createElement('div');
+        right.className = 'history-delta ' + (h.points_delta >= 0 ? 'delta-pos' : 'delta-neg');
+        const deltaSpan = document.createElement('span');
+        deltaSpan.textContent = (h.points_delta > 0 ? '+' : '') + h.points_delta + ' ' + dict.ptsUnit;
+        const qarSpan = document.createElement('span');
+        qarSpan.className = 'history-qar';
+        qarSpan.textContent = Number(h.qar_value || 0).toFixed(2) + ' ' + dict.qarUnit;
+        right.append(deltaSpan, qarSpan);
+
+        row.append(left, right);
+        histBox.appendChild(row);
+      }
+    }
+
+    switchPortalSection(state.activeSection);
   }
 
   function renderOrder() {
@@ -331,7 +519,6 @@
       list.appendChild(btn);
     }
 
-    // Confirm vs Secured UI
     $('noticeBox').classList.toggle('hidden', isSecured || isDisputed);
     $('confirmBtn').classList.toggle('hidden', isSecured);
     $('confirmBtn').disabled = locked || doneCount < 4 || state.busy;
@@ -340,7 +527,7 @@
     $('securedCard').classList.toggle('hidden', !isSecured);
     if (isSecured) {
       $('securedTitle').textContent = dict.securedTitle;
-      $('securedTimestamp').textContent = o.secured_at ? dict.securedAt(formatDate(o.secured_at)) : '';
+      $('securedTimestamp').textContent = o.secured_at ? dict.securedAt(formatDateSec(o.secured_at)) : '';
       const hasLoyalty = Boolean(o.loyalty_code);
       $('loyaltyWrap').classList.toggle('hidden', !hasLoyalty);
       if (hasLoyalty) {
@@ -351,6 +538,7 @@
     }
 
     updateCountdown();
+    renderLoyaltySection();
   }
 
   async function toggleChecklistItem(key, nextValue) {
@@ -468,6 +656,10 @@
       $('errorTitle').textContent = t().invalidTitle;
     }
   });
+
+  $('tabBtnWarranty').addEventListener('click', () => switchPortalSection('warranty'));
+  $('tabBtnLoyalty').addEventListener('click', () => switchPortalSection('loyalty'));
+  $('loyaltyTeaserBtn').addEventListener('click', () => switchPortalSection('loyalty'));
 
   $('confirmBtn').addEventListener('click', confirmSecured);
 

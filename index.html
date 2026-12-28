@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <title>TopUpes · 72-Hour Warranty Portal</title>
+  <title>TopUpEs · 72-Hour Warranty & Loyalty Portal</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-name">TopUpes</div>
+          <div class="brand-name">TopUpEs</div>
           <div id="orderRefBadge" class="order-ref">...</div>
         </div>
       </div>
@@ -45,93 +45,167 @@
 
       <!-- Active Order View -->
       <div id="orderContent" class="hidden">
-        <!-- Deep Burgundy Countdown Card -->
-        <section id="heroCard" class="hero-card">
-          <div id="heroTitle" class="hero-title"></div>
-          <div id="timerGrid" class="timer-grid" dir="ltr">
-            <div class="timer-unit">
-              <span id="tHours" class="timer-digits">00</span>
-              <span id="lblHours" class="timer-label">HOURS</span>
+        <!-- Clean Pill Navigation Tabs -->
+        <nav id="portalTabs" class="portal-tabs hidden" role="tablist">
+          <button id="tabBtnWarranty" type="button" class="portal-tab active" role="tab" aria-selected="true"></button>
+          <button id="tabBtnLoyalty" type="button" class="portal-tab" role="tab" aria-selected="false">
+            <span id="tabLoyaltyLabel"></span>
+            <span id="tabLoyaltyBadge" class="tab-pts-badge"></span>
+          </button>
+        </nav>
+
+        <!-- SECTION 1: WARRANTY & SECURITY -->
+        <div id="panelWarranty">
+          <!-- Deep Burgundy Countdown Card -->
+          <section id="heroCard" class="hero-card">
+            <div id="heroTitle" class="hero-title"></div>
+            <div id="timerGrid" class="timer-grid" dir="ltr">
+              <div class="timer-unit">
+                <span id="tHours" class="timer-digits">00</span>
+                <span id="lblHours" class="timer-label">HOURS</span>
+              </div>
+              <span class="timer-colon">:</span>
+              <div class="timer-unit">
+                <span id="tMins" class="timer-digits">00</span>
+                <span id="lblMins" class="timer-label">MINS</span>
+              </div>
+              <span class="timer-colon">:</span>
+              <div class="timer-unit">
+                <span id="tSecs" class="timer-digits">00</span>
+                <span id="lblSecs" class="timer-label">SECS</span>
+              </div>
             </div>
-            <span class="timer-colon">:</span>
-            <div class="timer-unit">
-              <span id="tMins" class="timer-digits">00</span>
-              <span id="lblMins" class="timer-label">MINS</span>
+
+            <div id="heroPill" class="hero-pill">
+              <span id="heroPillDot" class="pill-dot"></span>
+              <span id="heroPillText"></span>
             </div>
-            <span class="timer-colon">:</span>
-            <div class="timer-unit">
-              <span id="tSecs" class="timer-digits">00</span>
-              <span id="lblSecs" class="timer-label">SECS</span>
+            <p id="heroSub" class="hero-sub"></p>
+          </section>
+
+          <!-- Service Info Pill -->
+          <section class="service-strip">
+            <div class="service-meta">
+              <span id="serviceTypeLabel" class="service-type"></span>
+              <strong id="serviceTitleText" class="service-title"></strong>
             </div>
-          </div>
+          </section>
 
-          <div id="heroPill" class="hero-pill">
-            <span id="heroPillDot" class="pill-dot"></span>
-            <span id="heroPillText"></span>
-          </div>
-          <p id="heroSub" class="hero-sub"></p>
-        </section>
+          <!-- Disputed Warning -->
+          <section id="disputedBox" class="callout callout-danger hidden">
+            <strong id="disputedTitle"></strong>
+            <p id="disputedText"></p>
+          </section>
 
-        <!-- Service Info Pill -->
-        <section class="service-strip">
-          <div class="service-meta">
-            <span id="serviceTypeLabel" class="service-type"></span>
-            <strong id="serviceTitleText" class="service-title"></strong>
-          </div>
-        </section>
-
-        <!-- Disputed Warning -->
-        <section id="disputedBox" class="callout callout-danger hidden">
-          <strong id="disputedTitle"></strong>
-          <p id="disputedText"></p>
-        </section>
-
-        <!-- Security Checklist -->
-        <section class="checklist-section">
-          <div class="section-head">
-            <h2 id="checklistHeading" class="section-title"></h2>
-            <span id="checklistSaving" class="saving-pill hidden"></span>
-          </div>
-          <div class="progress-bar">
-            <div id="checklistBarFill" class="progress-fill"></div>
-          </div>
-          <div id="checklistSummary" class="progress-summary"></div>
-
-          <div id="checklistCard" class="checklist-card" role="list"></div>
-        </section>
-
-        <!-- Important Notice Box (Before Confirmation) -->
-        <section id="noticeBox" class="callout callout-amber">
-          <div class="callout-icon" aria-hidden="true">⚠</div>
-          <p id="noticeText"></p>
-        </section>
-
-        <!-- Confirm Button (Before Confirmation) -->
-        <button id="confirmBtn" type="button" class="confirm-btn" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
-            <path d="M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2"/>
-          </svg>
-          <span id="confirmBtnText"></span>
-        </button>
-
-        <!-- Secured Verification Badge + Loyalty Code (After Confirmation) -->
-        <section id="securedCard" class="secured-card hidden">
-          <div class="secured-head">
-            <div class="secured-check" aria-hidden="true">✓</div>
-            <div>
-              <h3 id="securedTitle"></h3>
-              <p id="securedTimestamp" class="secured-time"></p>
+          <!-- Security Checklist -->
+          <section class="checklist-section">
+            <div class="section-head">
+              <h2 id="checklistHeading" class="section-title"></h2>
+              <span id="checklistSaving" class="saving-pill hidden"></span>
             </div>
-          </div>
-          <div id="loyaltyWrap" class="loyalty-box hidden">
-            <div id="loyaltyLabel" class="loyalty-label"></div>
-            <div class="loyalty-row">
-              <code id="loyaltyCodeText" class="loyalty-code" dir="ltr"></code>
-              <button id="copyLoyaltyBtn" type="button" class="copy-code-btn"></button>
+            <div class="progress-bar">
+              <div id="checklistBarFill" class="progress-fill"></div>
             </div>
-          </div>
-        </section>
+            <div id="checklistSummary" class="progress-summary"></div>
+
+            <div id="checklistCard" class="checklist-card" role="list"></div>
+          </section>
+
+          <!-- Important Notice Box (Before Confirmation) -->
+          <section id="noticeBox" class="callout callout-amber">
+            <div class="callout-icon" aria-hidden="true">⚠</div>
+            <p id="noticeText"></p>
+          </section>
+
+          <!-- Confirm Button (Before Confirmation) -->
+          <button id="confirmBtn" type="button" class="confirm-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span id="confirmBtnText"></span>
+          </button>
+
+          <!-- Secured Verification Badge + Loyalty Code (After Confirmation) -->
+          <section id="securedCard" class="secured-card hidden">
+            <div class="secured-head">
+              <div class="secured-check" aria-hidden="true">✓</div>
+              <div>
+                <h3 id="securedTitle"></h3>
+                <p id="securedTimestamp" class="secured-time"></p>
+              </div>
+            </div>
+            <div id="loyaltyWrap" class="loyalty-box hidden">
+              <div id="loyaltyLabel" class="loyalty-label"></div>
+              <div class="loyalty-row">
+                <code id="loyaltyCodeText" class="loyalty-code" dir="ltr"></code>
+                <button id="copyLoyaltyBtn" type="button" class="copy-code-btn"></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Compact Loyalty Teaser Card on Warranty Tab -->
+          <button id="loyaltyTeaserBtn" type="button" class="loyalty-teaser hidden">
+            <div class="teaser-top">
+              <span id="teaserHeading" class="teaser-title"></span>
+              <span id="teaserEarnedBadge" class="teaser-earned"></span>
+            </div>
+            <div class="teaser-balance-row">
+              <strong id="teaserBalance" class="teaser-balance"></strong>
+              <span id="teaserArrow" class="teaser-cta"></span>
+            </div>
+            <div class="progress-bar" style="margin-bottom:4px">
+              <div id="teaserBarFill" class="progress-fill"></div>
+            </div>
+            <div id="teaserSub" class="teaser-sub"></div>
+          </button>
+        </div>
+
+        <!-- SECTION 2: MY LOYALTY & POINTS -->
+        <div id="panelLoyalty" class="hidden">
+          <section class="loyalty-hero">
+            <div id="loyHeroLabel" class="loy-hero-label"></div>
+            <div id="loyHeroBalance" class="loy-hero-points">0</div>
+            <div id="loyHeroQar" class="loy-hero-qar"></div>
+            <div id="loyOrderEarnedPill" class="loy-earned-pill hidden"></div>
+          </section>
+
+          <section class="rule-strip">
+            <span id="loyRuleText"></span>
+          </section>
+
+          <!-- Ready to Redeem Emerald Card (when >= 100 pts) -->
+          <section id="loyRedeemReadyCard" class="redeem-ready-card hidden">
+            <div class="redeem-ready-head">
+              <span class="redeem-star" aria-hidden="true">★</span>
+              <div>
+                <h3 id="loyRedeemTitle"></h3>
+                <p id="loyRedeemDesc" class="redeem-desc"></p>
+              </div>
+            </div>
+            <a id="loyRedeemWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="wa-redeem-btn">
+              <span id="loyRedeemWaText"></span>
+            </a>
+          </section>
+
+          <!-- Milestone Progress Card -->
+          <section class="milestone-card">
+            <div class="milestone-head">
+              <strong id="loyMilestoneTitle"></strong>
+              <span id="loyMilestonePct" class="milestone-pct"></span>
+            </div>
+            <div class="progress-bar">
+              <div id="loyMilestoneFill" class="progress-fill"></div>
+            </div>
+            <p id="loyMilestoneSub" class="milestone-sub"></p>
+          </section>
+
+          <!-- Recent Points History -->
+          <section class="history-section">
+            <h2 id="loyHistoryTitle" class="section-title" style="margin-bottom:10px"></h2>
+            <div id="loyHistoryCard" class="checklist-card"></div>
+          </section>
+        </div>
       </div>
     </main>
 
