@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <title>TopUpEs · 72-Hour Warranty & Loyalty Portal</title>
+  <title>TopUpEs · 72-Hour Warranty & Loyalty Hub</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell">
     <!-- Top Brand Bar -->
-    <header class="portal-header">
+    <header class="portal-header no-print">
       <div class="brand-group">
         <div class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none">
@@ -30,11 +30,11 @@
       </div>
     </header>
 
-    <!-- Loading / Error State -->
-    <main class="portal-main">
+    <main class="portal-main no-print">
+      <!-- Loading / Error State -->
       <section id="loadingCard" class="state-card">
         <div class="spinner" aria-hidden="true"></div>
-        <p id="loadingText">جاري تحميل بيانات الضمان...</p>
+        <p id="loadingText">جاري التحميل...</p>
       </section>
 
       <section id="errorCard" class="state-card hidden">
@@ -43,7 +43,9 @@
         <p id="errorDesc" class="state-desc"></p>
       </section>
 
-      <!-- Active Order View -->
+      <!-- =========================================================
+           MODE 1: INDIVIDUAL ORDER VIEW (?t=<token>)
+           ========================================================= -->
       <div id="orderContent" class="hidden">
         <!-- Clean Pill Navigation Tabs -->
         <nav id="portalTabs" class="portal-tabs hidden" role="tablist">
@@ -56,7 +58,6 @@
 
         <!-- SECTION 1: WARRANTY & SECURITY -->
         <div id="panelWarranty">
-          <!-- Deep Burgundy Countdown Card -->
           <section id="heroCard" class="hero-card">
             <div id="heroTitle" class="hero-title"></div>
             <div id="timerGrid" class="timer-grid" dir="ltr">
@@ -83,7 +84,13 @@
             <p id="heroSub" class="hero-sub"></p>
           </section>
 
-          <!-- Service Info Pill -->
+          <!-- Early-Bird +15 Bonus Prompt (within first 24h before confirm) -->
+          <section id="earlyBirdCallout" class="callout callout-emerald hidden">
+            <span class="callout-icon" aria-hidden="true">⚡</span>
+            <p id="earlyBirdCalloutText"></p>
+          </section>
+
+          <!-- Service Info Strip -->
           <section class="service-strip">
             <div class="service-meta">
               <span id="serviceTypeLabel" class="service-type"></span>
@@ -107,7 +114,6 @@
               <div id="checklistBarFill" class="progress-fill"></div>
             </div>
             <div id="checklistSummary" class="progress-summary"></div>
-
             <div id="checklistCard" class="checklist-card" role="list"></div>
           </section>
 
@@ -126,7 +132,7 @@
             <span id="confirmBtnText"></span>
           </button>
 
-          <!-- Secured Verification Badge + Loyalty Code (After Confirmation) -->
+          <!-- Secured Verification Badge + Early-Bird Celebration + Certificate Button -->
           <section id="securedCard" class="secured-card hidden">
             <div class="secured-head">
               <div class="secured-check" aria-hidden="true">✓</div>
@@ -135,6 +141,7 @@
                 <p id="securedTimestamp" class="secured-time"></p>
               </div>
             </div>
+            <div id="earlyBirdCelebration" class="eb-celebration hidden"></div>
             <div id="loyaltyWrap" class="loyalty-box hidden">
               <div id="loyaltyLabel" class="loyalty-label"></div>
               <div class="loyalty-row">
@@ -142,7 +149,17 @@
                 <button id="copyLoyaltyBtn" type="button" class="copy-code-btn"></button>
               </div>
             </div>
+            <div class="secured-actions">
+              <button id="orderPrintCertBtn" type="button" class="secondary-action-btn">
+                <span id="orderPrintCertText"></span>
+              </button>
+            </div>
           </section>
+
+          <!-- Link to Permanent Customer Hub (?c=...) -->
+          <a id="openHubBtn" href="#" class="hub-jump-btn hidden">
+            <span id="openHubBtnText"></span>
+          </a>
 
           <!-- Compact Loyalty Teaser Card on Warranty Tab -->
           <button id="loyaltyTeaserBtn" type="button" class="loyalty-teaser hidden">
@@ -161,10 +178,13 @@
           </button>
         </div>
 
-        <!-- SECTION 2: MY LOYALTY & POINTS -->
+        <!-- SECTION 2: ORDER LOYALTY TAB -->
         <div id="panelLoyalty" class="hidden">
           <section class="loyalty-hero">
-            <div id="loyHeroLabel" class="loy-hero-label"></div>
+            <div class="loy-hero-top">
+              <span id="loyHeroLabel" class="loy-hero-label"></span>
+              <span id="loyTierPill" class="vip-pill"></span>
+            </div>
             <div id="loyHeroBalance" class="loy-hero-points">0</div>
             <div id="loyHeroQar" class="loy-hero-qar"></div>
             <div id="loyOrderEarnedPill" class="loy-earned-pill hidden"></div>
@@ -174,7 +194,6 @@
             <span id="loyRuleText"></span>
           </section>
 
-          <!-- Ready to Redeem Emerald Card (when >= 100 pts) -->
           <section id="loyRedeemReadyCard" class="redeem-ready-card hidden">
             <div class="redeem-ready-head">
               <span class="redeem-star" aria-hidden="true">★</span>
@@ -188,7 +207,6 @@
             </a>
           </section>
 
-          <!-- Milestone Progress Card -->
           <section class="milestone-card">
             <div class="milestone-head">
               <strong id="loyMilestoneTitle"></strong>
@@ -200,17 +218,87 @@
             <p id="loyMilestoneSub" class="milestone-sub"></p>
           </section>
 
-          <!-- Recent Points History -->
+          <a id="loyOpenHubBtn" href="#" class="hub-jump-btn hidden" style="margin-bottom:14px">
+            <span id="loyOpenHubText"></span>
+          </a>
+
           <section class="history-section">
             <h2 id="loyHistoryTitle" class="section-title" style="margin-bottom:10px"></h2>
             <div id="loyHistoryCard" class="checklist-card"></div>
           </section>
         </div>
       </div>
+
+      <!-- =========================================================
+           MODE 2: PERMANENT CUSTOMER HUB (?c=<token>)
+           ========================================================= -->
+      <div id="hubContent" class="hidden">
+        <!-- CARD 1: Digital Loyalty & VIP Card -->
+        <section class="loyalty-hero hub-hero">
+          <div class="hub-identity-row">
+            <div class="hub-identity">
+              <strong id="hubCustName" class="hub-cust-name"></strong>
+              <span id="hubCustPhone" class="hub-cust-phone" dir="ltr"></span>
+            </div>
+            <span id="hubVipBadge" class="vip-pill"></span>
+          </div>
+
+          <div id="hubBalancePts" class="loy-hero-points">0</div>
+          <div id="hubBalanceQar" class="loy-hero-qar"></div>
+
+          <div class="hub-reward-progress">
+            <div class="progress-bar hub-bar-bg">
+              <div id="hubRewardFill" class="progress-fill hub-bar-fill"></div>
+            </div>
+            <div id="hubRewardSub" class="hub-reward-sub"></div>
+          </div>
+
+          <div id="hubTierProgressWrap" class="hub-tier-sub"></div>
+
+          <a id="hubRedeemWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="wa-redeem-btn hub-wa-btn">
+            <span id="hubRedeemWaText"></span>
+          </a>
+        </section>
+
+        <!-- CARD 2: Referral Invite Card -->
+        <section class="hub-card">
+          <div class="hub-card-head">
+            <h2 id="hubRefTitle" class="section-title"></h2>
+            <span id="hubRefCountBadge" class="service-type"></span>
+          </div>
+          <p id="hubRefDesc" class="hub-card-desc"></p>
+          <div class="referral-box">
+            <code id="hubRefCodeText" class="loyalty-code" dir="ltr">TU-XXXXXX</code>
+            <div class="referral-btns">
+              <button id="hubCopyRefBtn" type="button" class="btn-mini-burgundy"></button>
+              <a id="hubShareRefWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-mini-emerald"></a>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 3: All Orders & Warranties Archive -->
+        <section class="hub-card">
+          <div class="hub-card-head">
+            <h2 id="hubOrdersTitle" class="section-title"></h2>
+            <span id="hubOrdersCount" class="hub-muted-count"></span>
+          </div>
+          <div id="hubActiveOrdersList" class="hub-orders-list"></div>
+          <div id="hubPastOrdersList" class="hub-orders-list"></div>
+        </section>
+
+        <!-- CARD 4: Full Points Ledger -->
+        <section class="hub-card">
+          <div class="hub-card-head">
+            <h2 id="hubLedgerTitle" class="section-title"></h2>
+          </div>
+          <div id="hubLedgerList" class="checklist-card" style="box-shadow:none"></div>
+          <button id="hubLoadMoreBtn" type="button" class="secondary-action-btn hidden" style="margin-top:12px"></button>
+        </section>
+      </div>
     </main>
 
     <!-- Bottom WhatsApp Support Link -->
-    <footer class="portal-footer">
+    <footer class="portal-footer no-print">
       <a id="supportWaLink" href="https://topupes.store" target="_blank" rel="noopener noreferrer" class="support-link">
         <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm5.79 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
@@ -220,7 +308,42 @@
     </footer>
   </div>
 
-  <div id="portalToast" class="toast hidden"></div>
+  <!-- Printable Security Verification Certificate Modal -->
+  <div id="certOverlay" class="cert-overlay hidden">
+    <div class="cert-dialog" role="dialog" aria-modal="true">
+      <div class="cert-actions-bar no-print">
+        <button id="certPrintBtn" type="button" class="btn-mini-burgundy"></button>
+        <button id="certCloseBtn" type="button" class="btn-mini-outline"></button>
+      </div>
+      <div class="cert-paper">
+        <div class="cert-paper-head">
+          <div class="brand-group">
+            <div class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M20 4L34 15L20 36L6 15L20 4Z" fill="#6B1229" fill-opacity="0.12" stroke="#6B1229" stroke-width="2.6"/>
+                <path d="M6 15H34M13.5 15L20 36L26.5 15" stroke="#6B1229" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <strong id="certTitleText" class="cert-main-title"></strong>
+              <div class="cert-sub-title">TopUpEs · topupes.store</div>
+            </div>
+          </div>
+          <span id="certVerifiedBadge" class="cert-verified-pill"></span>
+        </div>
+
+        <div id="certInfoGrid" class="cert-info-grid"></div>
+        <div id="certChecklistRows" class="cert-checklist"></div>
+
+        <div class="cert-hash-wrap">
+          <strong id="certHashLabel"></strong>
+          <div id="certHashValue" class="cert-hash-code" dir="ltr"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="portalToast" class="toast hidden no-print"></div>
   <script src="./app.js" defer></script>
 </body>
 </html>
