@@ -5,6 +5,10 @@
   const SUPPORT_WA_NUMBER = window.TOPUPES_SUPPORT_WA || '97459976456';
   const THEME_STORAGE_KEY = 'topup_portal_theme';
   const RING_CIRCUMFERENCE = 289;
+  const PCT_CLASSES = [
+    'p-0', 'p-2', 'p-5', 'p-10', 'p-15', 'p-20', 'p-25', 'p-30', 'p-35', 'p-40',
+    'p-45', 'p-50', 'p-55', 'p-60', 'p-65', 'p-70', 'p-75', 'p-80', 'p-85', 'p-90', 'p-95', 'p-100'
+  ];
 
   const CHECKLIST_KEYS = [
     'email_changed',
@@ -12,6 +16,28 @@
     'two_fa_enabled',
     'sessions_logged_out'
   ];
+
+  const DEFAULT_FORMULA = {
+    min_eligible_qar: 50,
+    unit_qar: 50,
+    points_per_unit: 30,
+    points_per_redeem_unit: 100,
+    min_redeem_points: 100,
+    qar_per_100_points: 2,
+    sar_per_100_points: 2.06,
+    point_value_qar: 0.02,
+    point_value_sar: 0.0206,
+    sar_per_qar: 1.03,
+    early_bird_bonus_points: 15,
+    early_bird_window_hours: 24,
+    referrer_bonus_points: 30,
+    referee_bonus_points: 20,
+    tiers: [
+      { key: 'bronze', label_ar: 'برونزي', label_en: 'Bronze', min_points: 0, next_threshold: 500, points_per_50_qar: 30, cashback_percent: 1.2, perk_ar: '30 نقطة لكل 50 ر.ق (1.2% استرداد)', perk_en: '30 pts per 50 QAR (1.2% cashback)' },
+      { key: 'silver', label_ar: 'فضي', label_en: 'Silver', min_points: 500, next_threshold: 1500, points_per_50_qar: 35, cashback_percent: 1.4, perk_ar: '35 نقطة لكل 50 ر.ق + أولوية الدعم', perk_en: '35 pts per 50 QAR + Priority Support' },
+      { key: 'gold', label_ar: 'ذهبي', label_en: 'Gold', min_points: 1500, next_threshold: null, points_per_50_qar: 40, cashback_percent: 1.6, perk_ar: '40 نقطة لكل 50 ر.ق + عروض حصرية', perk_en: '40 pts per 50 QAR + Exclusive Offers' }
+    ]
+  };
 
   const I18N = {
     ar: {
@@ -24,10 +50,17 @@
       hubHeaderBadge: 'ملف الولاء والضمان',
       themeToDark: 'التبديل إلى الوضع الداكن',
       themeToLight: 'التبديل إلى الوضع الفاتح',
-      tabWarranty: 'الضمان وتأمين الحساب',
-      tabLoyalty: 'نقاطي والولاء',
+      // 4 Navigation Tabs
+      tabWarranty: 'عداد الضمان',
+      tabHistory: 'سجل الطلبات والضمان',
+      tabLoyalty: 'نقاط الولاء والمكافآت',
+      tabGuide: 'شرح نظام الولاء',
+      backToCountdown: '← العودة إلى عداد الضمان الحالي',
+      viewHistoryShortcut: 'عرض سجل الطلبات والضمان الكامل ←',
       ptsUnit: 'نقطة',
       qarUnit: 'ر.ق',
+      sarUnit: 'ر.س',
+      // Warranty Countdown
       heroTitle: (h) => `مؤقت الضمان وتأمين الحساب (${h} ساعة)`,
       ringTotal: (h) => `${h} س`,
       ringSecured: 'مؤمّن',
@@ -63,23 +96,82 @@
       supportLink: 'تحتاج مساعدة؟ تواصل مع الدعم عبر واتساب',
       disputedTitle: 'هذا الطلب قيد المراجعة / النزاع',
       disputedText: 'تم إيقاف تعديل قائمة التحقق مؤقتاً. يرجى التواصل مع دعم topupes.store عبر واتساب.',
-      // Loyalty & Hub
+      // Complete Warranty & Order History
+      histActiveTitle: 'الطلبات ذات الضمان الساري',
+      histActiveSub: 'الطلبات التي ما زال ضمانها فعالاً مع عداد مباشر',
+      histActiveEmpty: 'لا توجد طلبات بضمان سارٍ حالياً.',
+      histExpiredTitle: 'الطلبات السابقة المنتهي ضمانها',
+      histExpiredSub: 'أرشيف طلباتك السابقة التي انتهت فترة ضمانها',
+      histExpiredEmpty: 'لا توجد طلبات سابقة منتهي ضمانها في سجلك حالياً',
+      histCurrentBadge: 'الطلب الحالي',
+      histActiveBadge: 'ضمان ساري',
+      histSecuredBadge: 'مؤمّن وموثّق',
+      histExpiredBadge: 'منتهي الضمان',
+      histDisputedBadge: 'قيد المراجعة',
+      histPurchaseDate: (dt) => `تاريخ الشراء: ${dt}`,
+      histExpiryDate: (dt) => `انتهاء الضمان: ${dt}`,
+      histViewCurrentBtn: 'العودة إلى عداد هذا الطلب',
+      histSwitchOrderBtn: 'عرض عداد وتفاصيل الطلب',
+      // Loyalty Dashboard & Interactive Redemption
+      loyNoAccountTitle: 'لم يتم ربط حساب ولاء بهذا الطلب بعد',
+      loyNoAccountDesc: 'عند تسجيل رقم جوالك في طلباتك، تُجمع نقاطك تلقائياً وتظهر هنا للاستبدال الفوري.',
+      loyNoAccountGuideBtn: 'اقرأ شرح نظام الولاء والمكافآت',
       teaserHeading: 'رصيد نقاط الولاء',
-      teaserCta: 'عرض التفاصيل ←',
+      teaserCta: 'المطالبة بالخصم والتفاصيل ←',
       teaserEarned: (p) => `+${p} نقطة من هذا الطلب`,
-      loyHeroLabel: 'إجمالي رصيد نقاطك',
-      loyHeroQar: (q) => `(${q} ر.ق)`,
+      loyHeroLabel: 'ملخص رصيد نقاط الولاء',
+      loyKpiAvailLabel: 'النقاط المتاحة للاستبدال',
+      loyKpiReservedLabel: 'النقاط المحجوزة (قيد المراجعة)',
+      loyReservedNone: 'لا توجد نقاط محجوزة حالياً',
+      loyReservedHeld: (qar, sar) => `⏳ قيد المراجعة (${qar} ر.ق / ${sar} ر.س)`,
       loyOrderEarned: (p) => `كسبت +${p} نقطة من هذا الطلب`,
-      loyRule: (rate) => `فئتك تمنحك ${rate} نقطة لكل 50 ر.ق · كل 100 نقطة = 2.00 ر.ق خصم`,
-      loyRedeemTitle: (q) => `لديك رصيد جاهز للاستبدال بقيمة ${q} ر.ق!`,
-      loyRedeemDesc: (p, q) => `يمكنك استبدال ${p} نقطة الآن كخصم فوري بقيمة ${q} ر.ق على طلبك القادم.`,
-      loyRedeemWaBtn: 'استبدال نقاطي عبر واتساب',
-      loyRedeemWaMsg: (ref, pts, qar) => `مرحباً دعم TopUpEs، أرغب في استبدال ${pts} نقطة (خصم ${qar} ر.ق) في طلبي القادم.${ref ? ' مرجع: ' + ref : ''}`,
+      loyRule: (rate, q100, s100) => `فئتك تمنحك ${rate} نقطة لكل 50 ر.ق · كل 100 نقطة = ${q100} ر.ق / ${s100} ر.س`,
+      openRedeemPanelBtn: '🎁 المطالبة بقيمة الخصم',
+      loyaltyToGuideBtn: 'شرح نظام الولاء والمكافآت',
+      redeemCardTitle: '🎁 المطالبة بقيمة الخصم',
+      redeemCardSub: 'اختر عدد النقاط الدقيق الذي ترغب في تحويله إلى كود خصم فوري',
+      redeemMinBadge: (min) => `الحد الأدنى: ${min} نقطة`,
+      redeemNotEnough: (min, avail) => `الحد الأدنى للاستبدال هو ${min} نقطة. رصيدك المتاح حالياً ${avail} نقطة — باقي ${Math.max(0, min - avail)} نقطة لتتمكن من المطالبة بكود الخصم!`,
+      redeemPointsLabel: 'عدد النقاط المطلوب استبدالها:',
+      redeemPresetAll: 'الكل',
+      redeemPreviewLabel: 'قيمة الخصم المستحقة:',
+      redeemHoldNote: 'سيتم حجز النقاط المختارة مؤقتاً لحين مراجعة الطلب من فريق الدعم',
+      redeemSubmitBtn: '🎁 تأكيد حجز النقاط والمطالبة بقيمة الخصم',
+      redeemSubmitting: 'جاري حجز النقاط...',
+      redeemSuccessTitle: '⏳ تم استلام طلبك وحجز النقاط بنجاح!',
+      redeemSuccessText: '⏳ تم استلام طلبك وحجز النقاط بنجاح! سيتم إرسال كود الخصم المخصص لك عبر الواتساب من الدعم الفني في أقرب وقت.',
+      redeemSuccessMeta: (pts, qar, sar) => `النقاط المحجوزة: ${pts} نقطة · قيمة الخصم: ${qar} ر.ق / ${sar} ر.س`,
+      redemptionsHistoryTitle: 'سجل طلبات الاستبدال',
+      redemptionsHistoryEmpty: 'لم تقم بتقديم أي طلبات استبدال بعد.',
+      redemptionStatusPending: '⏳ قيد المراجعة',
+      redemptionStatusApproved: '✅ تم الاعتماد وإرسال الكود',
+      redemptionStatusRejected: '↩️ مرفوض — تم إرجاع النقاط',
+      redemptionCouponLabel: (code) => `كود الخصم: ${code}`,
       loyMilestoneFirst: 'التقدم نحو أول مكافأة (100 نقطة = 2 ر.ق)',
       loyMilestoneNext: 'التقدم نحو الـ 100 نقطة التالية (+2 ر.ق)',
       loyMilestoneSubLeft: (left) => `باقي ${left} نقطة للوصول إلى المكافأة القادمة (2.00 ر.ق)`,
       loyHistoryTitle: 'سجل حركات النقاط',
       loyHistoryEmpty: 'لا توجد حركات نقاط مسجلة بعد.',
+      // Loyalty Guide Page
+      guideHeroTitle: 'دليل نظام الولاء والمكافآت',
+      guideHeroSub: 'كل ما تحتاج معرفته عن كسب النقاط، قيمتها بالريال القطري والسعودي، وطريقة الاستبدال',
+      guideClaimNow: '🎁 المطالبة بنقاطك الآن',
+      guideEarnTitle: 'كيف تكسب النقاط؟',
+      guideEarnBody: (f) => `تكسب النقاط تلقائياً على كل طلب بقيمة ${f.min_eligible_qar} ر.ق أو أكثر حسب مستوى عضويتك: يبدأ من ${f.points_per_unit} نقطة لكل ${f.unit_qar} ر.ق في الفئة البرونزية، ويصل حتى 40 نقطة لكل ${f.unit_qar} ر.ق في الفئة الذهبية. كما تحصل على +${f.early_bird_bonus_points} نقطة مكافأة إضافية عند تأمين حسابك خلال ${f.early_bird_window_hours} ساعة، و+${f.referrer_bonus_points} نقطة عند دعوة صديق (ويحصل صديقك على +${f.referee_bonus_points} نقطة).`,
+      guideValueTitle: 'كم تساوي نقاطك بالريال القطري والسعودي؟',
+      guideValueBody: (f) => `كل ${f.points_per_redeem_unit} نقطة = ${Number(f.qar_per_100_points).toFixed(2)} ر.ق (ما يعادل ${Number(f.sar_per_100_points).toFixed(2)} ر.س بسعر الصرف الحالي ${f.sar_per_qar}). أي أن كل نقطة تساوي ${f.point_value_qar} ر.ق / ${f.point_value_sar} ر.س، والحد الأدنى للمطالبة بكود الخصم هو ${f.min_redeem_points} نقطة.`,
+      guideTiersTitle: 'مستويات العضوية ومزاياها',
+      guideTierRange: (tier) => tier.next_threshold ? `من ${tier.min_points} إلى ${tier.next_threshold - 1} نقطة مكتسبة` : `${tier.min_points}+ نقطة مكتسبة`,
+      guideTierCurrentTag: 'مستواك الحالي',
+      guideStepsTitle: 'خطوات المطالبة بكود الخصم',
+      guideSteps: (f) => [
+        `اختر عدد النقاط المطلوب استبدالها من تبويب «نقاط الولاء» (الحد الأدنى ${f.min_redeem_points} نقطة).`,
+        'يتم حجز النقاط المختارة مؤقتاً ⏳ في رصيدك المحجوز لحين المراجعة.',
+        'يراجع فريق الدعم الفني الطلب ويرسل لك كود الخصم المخصص عبر الواتساب.',
+        'عند الاعتماد تُخصم النقاط المحجوزة نهائياً وتستمتع بالخصم في طلبك القادم.'
+      ],
+      guideRejectTitle: 'ماذا يحدث إذا تم رفض الطلب؟',
+      guideRejectBody: 'لا تقلق إطلاقاً! في حال تم رفض طلب الاستبدال لأي سبب، ترجع النقاط المحجوزة كاملة إلى رصيدك المتاح للاستبدال تلقائياً وفوراً دون أي خصم أو خسارة.',
       // Hub specific
       hubGuestName: 'عميل TopUpEs المميز',
       hubTierLabel: (lbl) => `فئة ${lbl}`,
@@ -91,13 +183,8 @@
       hubCopyBtn: 'نسخ الكود',
       hubShareWaBtn: 'مشاركة واتساب',
       hubShareWaMsg: (code) => `جرب متجر TopUpEs واستخدم كود الدعوة الخاص بي (${code}) عند طلبك (50 ر.ق أو أكثر) لتحصل على +20 نقطة ولاء مجانية فوراً! https://topupes.store`,
-      hubOrdersTitle: 'أرشيف الطلبات والضمانات',
-      hubOrdersCount: (n) => `${n} طلبات`,
-      hubOrdersEmpty: 'لا توجد طلبات مرتبطة بهذا الملف بعد.',
       hubActivePill: (tStr) => `نشط · متبقي ${tStr}`,
-      hubOpenChecklistBtn: 'فتح قائمة التأمين والضمان',
-      hubSecuredPill: 'مؤمّن وموثّق',
-      hubExpiredPill: 'منتهي الضمان',
+      hubOpenChecklistBtn: 'فتح عداد الضمان وقائمة التأمين',
       hubBalanceAfter: (b) => `الرصيد بعد الحركة: ${b} نقطة`,
       hubLoadMore: 'عرض المزيد من الحركات',
       // Certificate
@@ -169,10 +256,17 @@
       hubHeaderBadge: 'Customer Loyalty Hub',
       themeToDark: 'Switch to dark mode',
       themeToLight: 'Switch to light mode',
-      tabWarranty: 'Warranty & Security',
-      tabLoyalty: 'My Loyalty',
+      // 4 Navigation Tabs
+      tabWarranty: 'Warranty Timer',
+      tabHistory: 'Order & Warranty History',
+      tabLoyalty: 'Loyalty & Rewards',
+      tabGuide: 'Loyalty Guide',
+      backToCountdown: '← Back to Current Warranty Countdown',
+      viewHistoryShortcut: 'View Full Order & Warranty History →',
       ptsUnit: 'pts',
       qarUnit: 'QAR',
+      sarUnit: 'SAR',
+      // Warranty Countdown
       heroTitle: (h) => `${h}-Hour Warranty & Security Timer`,
       ringTotal: (h) => `${h}h`,
       ringSecured: 'Secured',
@@ -208,23 +302,82 @@
       supportLink: 'Need help? Chat with Support on WhatsApp',
       disputedTitle: 'Order Under Review / Disputed',
       disputedText: 'Checklist updates are locked while this order is under review. Please contact topupes.store support.',
-      // Loyalty & Hub
+      // History
+      histActiveTitle: 'Active Warranty Orders',
+      histActiveSub: 'Orders with active warranty countdowns',
+      histActiveEmpty: 'No orders with active warranties right now.',
+      histExpiredTitle: 'Previous Expired Warranties',
+      histExpiredSub: 'Past orders whose warranty window has ended',
+      histExpiredEmpty: 'There are currently no expired previous orders in your history.',
+      histCurrentBadge: 'Current Order',
+      histActiveBadge: 'Active Warranty',
+      histSecuredBadge: 'Secured & Verified',
+      histExpiredBadge: 'Warranty Expired',
+      histDisputedBadge: 'Under Review',
+      histPurchaseDate: (dt) => `Purchased: ${dt}`,
+      histExpiryDate: (dt) => `Warranty Ends: ${dt}`,
+      histViewCurrentBtn: 'Return to This Countdown',
+      histSwitchOrderBtn: 'View Order Countdown',
+      // Loyalty Dashboard & Interactive Redemption
+      loyNoAccountTitle: 'No Loyalty Account Linked Yet',
+      loyNoAccountDesc: 'Once your phone is linked to eligible orders, your loyalty balance will appear here.',
+      loyNoAccountGuideBtn: 'Read Full Loyalty Program Guide',
       teaserHeading: 'Loyalty Points Balance',
-      teaserCta: 'View Details →',
+      teaserCta: 'Claim Discount & Details →',
       teaserEarned: (p) => `+${p} pts from this order`,
-      loyHeroLabel: 'Total Points Balance',
-      loyHeroQar: (q) => `(${q} QAR)`,
+      loyHeroLabel: 'Loyalty Points Overview',
+      loyKpiAvailLabel: 'Available Points',
+      loyKpiReservedLabel: 'Reserved Points (Pending Review)',
+      loyReservedNone: 'No points currently held',
+      loyReservedHeld: (qar, sar) => `⏳ Pending review (${qar} QAR / ${sar} SAR)`,
       loyOrderEarned: (p) => `Earned +${p} pts from this purchase`,
-      loyRule: (rate) => `Your tier earns ${rate} pts per 50 QAR · 100 pts = 2.00 QAR discount`,
-      loyRedeemTitle: (q) => `You have ${q} QAR ready to redeem!`,
-      loyRedeemDesc: (p, q) => `Redeem ${p} points now for an instant ${q} QAR discount on your next order.`,
-      loyRedeemWaBtn: 'Redeem My Points on WhatsApp',
-      loyRedeemWaMsg: (ref, pts, qar) => `Hello TopUpEs support, I would like to redeem ${pts} points (${qar} QAR discount) on my next purchase.${ref ? ' Ref: ' + ref : ''}`,
+      loyRule: (rate, q100, s100) => `Your tier earns ${rate} pts per 50 QAR · 100 pts = ${q100} QAR / ${s100} SAR`,
+      openRedeemPanelBtn: '🎁 Claim Discount Value',
+      loyaltyToGuideBtn: 'Read Full Loyalty Guide',
+      redeemCardTitle: '🎁 Claim Discount Value',
+      redeemCardSub: 'Choose the exact number of points to convert into a discount code',
+      redeemMinBadge: (min) => `Min: ${min} pts`,
+      redeemNotEnough: (min, avail) => `Minimum redemption is ${min} points. You currently have ${avail} available points — ${Math.max(0, min - avail)} more needed to claim a discount.`,
+      redeemPointsLabel: 'Points to redeem:',
+      redeemPresetAll: 'All',
+      redeemPreviewLabel: 'Estimated discount value:',
+      redeemHoldNote: 'Selected points will be temporarily reserved while our support team reviews your request.',
+      redeemSubmitBtn: '🎁 Reserve Points & Claim Discount Code',
+      redeemSubmitting: 'Reserving points...',
+      redeemSuccessTitle: '⏳ Request Received & Points Reserved!',
+      redeemSuccessText: '⏳ Your request has been received and your points are reserved! Our support team will send your personal discount code via WhatsApp shortly.',
+      redeemSuccessMeta: (pts, qar, sar) => `Reserved: ${pts} pts · Discount: ${qar} QAR / ${sar} SAR`,
+      redemptionsHistoryTitle: 'Redemption Requests History',
+      redemptionsHistoryEmpty: 'No discount redemption requests yet.',
+      redemptionStatusPending: '⏳ Pending Review',
+      redemptionStatusApproved: '✅ Approved & Code Sent',
+      redemptionStatusRejected: '↩️ Rejected — Points Refunded',
+      redemptionCouponLabel: (code) => `Discount Code: ${code}`,
       loyMilestoneFirst: 'Progress to First Reward (100 pts = 2 QAR)',
       loyMilestoneNext: 'Progress to Next 100-pt Reward (+2 QAR)',
       loyMilestoneSubLeft: (left) => `${left} points left to unlock your next 2.00 QAR reward`,
       loyHistoryTitle: 'Points Ledger History',
       loyHistoryEmpty: 'No points activity yet.',
+      // Guide
+      guideHeroTitle: 'Loyalty & Rewards Program Guide',
+      guideHeroSub: 'Everything about earning points, QAR & SAR values, VIP tiers, and claiming discount codes',
+      guideClaimNow: '🎁 Claim Your Points Now',
+      guideEarnTitle: 'How do you earn points?',
+      guideEarnBody: (f) => `You earn points automatically on every order of ${f.min_eligible_qar} QAR or more based on your VIP tier: starting at ${f.points_per_unit} pts per ${f.unit_qar} QAR (Bronze) up to 40 pts per ${f.unit_qar} QAR (Gold). Plus +${f.early_bird_bonus_points} bonus pts for securing your account within ${f.early_bird_window_hours}h, and +${f.referrer_bonus_points} pts when referring a friend (+${f.referee_bonus_points} pts for them).`,
+      guideValueTitle: 'What are your points worth in QAR & SAR?',
+      guideValueBody: (f) => `Every ${f.points_per_redeem_unit} points = ${Number(f.qar_per_100_points).toFixed(2)} QAR (${Number(f.sar_per_100_points).toFixed(2)} SAR at current rate ${f.sar_per_qar}). Each point equals ${f.point_value_qar} QAR / ${f.point_value_sar} SAR, with a minimum redemption of ${f.min_redeem_points} points.`,
+      guideTiersTitle: 'Membership Tiers & Perks',
+      guideTierRange: (tier) => tier.next_threshold ? `${tier.min_points} – ${tier.next_threshold - 1} lifetime pts` : `${tier.min_points}+ lifetime pts`,
+      guideTierCurrentTag: 'Your Tier',
+      guideStepsTitle: 'How to claim your discount code',
+      guideSteps: (f) => [
+        `Choose the exact number of points to redeem in the Loyalty tab (minimum ${f.min_redeem_points} pts).`,
+        'Your chosen points are temporarily reserved ⏳ pending support review.',
+        'Our support team reviews the request and sends your discount code via WhatsApp.',
+        'Once approved, reserved points are finalized and you enjoy your discount.'
+      ],
+      guideRejectTitle: 'What happens if a request is rejected?',
+      guideRejectBody: 'If a redemption request is rejected for any reason, 100% of your reserved points are automatically and immediately refunded back to your available balance.',
       // Hub specific
       hubGuestName: 'TopUpEs Valued Customer',
       hubTierLabel: (lbl) => `${lbl} Tier`,
@@ -236,13 +389,8 @@
       hubCopyBtn: 'Copy Code',
       hubShareWaBtn: 'Share via WhatsApp',
       hubShareWaMsg: (code) => `Shop at TopUpEs and mention my referral code (${code}) on your first order (50 QAR+) to get +20 bonus loyalty points! https://topupes.store`,
-      hubOrdersTitle: 'Orders & Warranties Archive',
-      hubOrdersCount: (n) => `${n} orders`,
-      hubOrdersEmpty: 'No orders linked to this profile yet.',
       hubActivePill: (tStr) => `Active · ${tStr} left`,
       hubOpenChecklistBtn: 'Open Warranty & Security Checklist',
-      hubSecuredPill: 'Secured & Verified',
-      hubExpiredPill: 'Warranty Ended',
       hubBalanceAfter: (b) => `Balance after: ${b} pts`,
       hubLoadMore: 'Load More Activity',
       // Certificate
@@ -311,14 +459,19 @@
     token: '',
     lang: 'ar',
     theme: 'light',
-    activeSection: 'warranty',
+    activeSection: 'warranty', // 'warranty' | 'history' | 'loyalty' | 'guide'
+    activeHubSection: 'loyalty', // 'loyalty' | 'history' | 'guide'
     order: null,
     hub: null,
     hubLedgerItems: [],
     hubLedgerNextOffset: null,
     loadingMoreLedger: false,
     clockOffset: 0,
-    busy: false
+    busy: false,
+    redeemBusy: false,
+    lastRedemption: null,
+    selectedPointsOrder: 100,
+    selectedPointsHub: 100
   };
 
   const $ = (id) => document.getElementById(id);
@@ -327,7 +480,49 @@
     return I18N[state.lang] || I18N.ar;
   }
 
-  // ================= THEME TOGGLE (LIGHT DEFAULT + DEEP SLATE DARK) =================
+  function setBarPercent(el, rawPct) {
+    if (!el) return;
+    for (const cls of PCT_CLASSES) {
+      el.classList.remove(cls);
+    }
+    const clamped = Math.max(0, Math.min(100, Number(rawPct || 0)));
+    if (clamped === 0) {
+      el.classList.add('p-0');
+    } else if (clamped < 5) {
+      el.classList.add('p-2');
+    } else {
+      const snapped = Math.min(100, Math.round(clamped / 5) * 5);
+      el.classList.add('p-' + snapped);
+    }
+  }
+
+  function getActiveFormula() {
+    if (state.mode === 'order' && state.order) {
+      return (state.order.loyalty && state.order.loyalty.formula) || state.order.loyalty_formula || DEFAULT_FORMULA;
+    }
+    if (state.mode === 'hub' && state.hub) {
+      return (state.hub.loyalty && state.hub.loyalty.formula) || state.hub.loyalty_formula || DEFAULT_FORMULA;
+    }
+    return DEFAULT_FORMULA;
+  }
+
+  function computeDiscountFromPoints(pts, formula) {
+    const f = formula || getActiveFormula();
+    const p = Math.max(0, Number(pts || 0));
+    const unitPts = Number(f.points_per_redeem_unit || 100);
+    const qarPerUnit = Number(f.qar_per_100_points || 2);
+    const sarRate = Number(f.sar_per_qar || 1.03);
+    const qar = Number(((p / unitPts) * qarPerUnit).toFixed(2));
+    const sar = Number((qar * sarRate).toFixed(2));
+    return { qar, sar };
+  }
+
+  function formatDual(qar, sar) {
+    const dict = t();
+    return Number(qar || 0).toFixed(2) + ' ' + dict.qarUnit + ' / ' + Number(sar || 0).toFixed(2) + ' ' + dict.sarUnit;
+  }
+
+  // ================= THEME TOGGLE =================
   function loadSavedTheme() {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -368,7 +563,7 @@
     el.textContent = msg;
     el.classList.add('is-visible');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('is-visible'), 2500);
+    el._t = setTimeout(() => el.classList.remove('is-visible'), 2800);
   }
 
   async function copyToClipboard(text) {
@@ -409,6 +604,7 @@
     if (!iso) return '';
     try {
       return new Date(iso).toLocaleString(state.lang === 'ar' ? 'ar-QA' : 'en-US', {
+        year: 'numeric',
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -445,7 +641,6 @@
     $('langEnBtn').classList.toggle('active', state.lang === 'en');
     $('supportLinkText').textContent = t().supportLink;
 
-    // Refresh localized theme button tooltip
     applyTheme(state.theme, false);
 
     let msg;
@@ -475,242 +670,13 @@
     $('orderRefBadge').textContent = 'topupes.store';
   }
 
-  // ================= PRINTABLE CERTIFICATE MODAL =================
-  function openPrintableCertificate(orderObj) {
-    const dict = t();
-    $('certPrintBtn').textContent = dict.certPrintAction;
-    $('certCloseBtn').textContent = dict.certCloseAction;
-    $('certTitleText').textContent = dict.certTitle;
-    $('certVerifiedBadge').textContent = dict.certVerified;
-    $('certHashLabel').textContent = dict.certHashLabel;
-
-    const info = $('certInfoGrid');
-    info.textContent = '';
-    const confirmedTs = orderObj.secured_at || orderObj.confirmed_at;
-    const fields = [
-      [dict.certFields.orderRef, '#' + orderObj.order_ref],
-      [dict.certFields.product, orderObj.product_name || orderObj.service_title],
-      [dict.certFields.amount, Number(orderObj.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit],
-      [dict.certFields.delivered, formatDateSec(orderObj.delivered_at)],
-      [dict.certFields.confirmed, formatDateSec(confirmedTs)],
-      [
-        dict.certFields.earlyBird,
-        orderObj.early_bird_awarded ? '+15 ' + dict.ptsUnit : '—'
-      ]
-    ];
-
-    for (const pair of fields) {
-      const box = document.createElement('div');
-      box.className = 'cert-info-item';
-      const lbl = document.createElement('span');
-      lbl.textContent = pair[0];
-      const val = document.createElement('strong');
-      val.textContent = pair[1];
-      box.append(lbl, val);
-      info.appendChild(box);
-    }
-
-    const stepsContainer = $('certChecklistRows');
-    stepsContainer.textContent = '';
-    const stepLabels = dict.stepsByType[orderObj.service_type] || dict.stepsByType.default;
-    const chk = orderObj.checklist || {};
-    for (const k of CHECKLIST_KEYS) {
-      const row = document.createElement('div');
-      row.className = 'cert-check-row';
-      const left = document.createElement('span');
-      left.textContent = '✓ ' + stepLabels[k];
-      const right = document.createElement('span');
-      right.className = 'badge badge-emerald';
-      right.textContent = chk[k] !== false ? dict.stepDone : dict.stepPending;
-      row.append(left, right);
-      stepsContainer.appendChild(row);
-    }
-
-    $('certHashValue').textContent = orderObj.verification_hash || '—';
-    $('certOverlay').classList.remove('hidden');
-  }
-
-  // ================= MODE 1: INDIVIDUAL ORDER (?t=) =================
-  function switchPortalSection(sec) {
-    state.activeSection = sec;
-    const isLoy = sec === 'loyalty' && Boolean(state.order && state.order.loyalty);
-    $('panelWarranty').classList.toggle('hidden', isLoy);
-    $('panelLoyalty').classList.toggle('hidden', !isLoy);
-    $('tabBtnWarranty').classList.toggle('active', !isLoy);
-    $('tabBtnWarranty').setAttribute('aria-selected', !isLoy ? 'true' : 'false');
-    $('tabBtnLoyalty').classList.toggle('active', isLoy);
-    $('tabBtnLoyalty').setAttribute('aria-selected', isLoy ? 'true' : 'false');
-  }
-
-  function updateOrderCountdown() {
-    if (state.mode !== 'order' || !state.order) return;
-    const o = state.order;
-    const dict = t();
-    const now = nowSynced();
-    const isSecured = Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed';
-    const warrantyHours = Number(o.warranty_hours || 72);
-    const totalSecs = Math.max(1, warrantyHours * 3600);
-    const rem = Math.max(0, o.warranty_expires_at - now);
-
-    const hrs = Math.floor(rem / 3600);
-    const mins = Math.floor((rem % 3600) / 60);
-    const secs = rem % 60;
-
-    $('tHours').textContent = String(hrs).padStart(2, '0');
-    $('tMins').textContent = String(mins).padStart(2, '0');
-    $('tSecs').textContent = String(secs).padStart(2, '0');
-    $('lblHours').textContent = dict.hours;
-    $('lblMins').textContent = dict.mins;
-    $('lblSecs').textContent = dict.secs;
-
-    const heroCard = $('heroCard');
-    const pill = $('heroPill');
-    const ring = $('countdownRingProgress');
-    const ringPct = $('countdownRingPercent');
-    const ringSub = $('countdownRingSub');
-
-    heroCard.classList.remove('is-expired', 'is-secured');
-    pill.className = 'badge';
-    if (ring) {
-      ring.classList.remove('is-warning', 'is-urgent', 'is-secured');
-    }
-
-    if (isSecured) {
-      heroCard.classList.add('is-secured');
-      pill.classList.add('badge-emerald');
-      $('heroPillText').textContent = dict.pillSecured;
-      $('heroSub').textContent = dict.heroSubSecured;
-      if (ring) {
-        ring.classList.add('is-secured');
-        ring.style.strokeDashoffset = '0';
-      }
-      if (ringPct) ringPct.textContent = '✓';
-      if (ringSub) ringSub.textContent = dict.ringSecured;
-    } else if (rem > 0) {
-      const ratio = Math.max(0, Math.min(1, rem / totalSecs));
-      const pctNum = Math.max(1, Math.round(ratio * 100));
-      const offset = RING_CIRCUMFERENCE * (1 - ratio);
-
-      if (rem <= 6 * 3600) {
-        pill.classList.add('badge-danger');
-        if (ring) ring.classList.add('is-urgent');
-      } else if (rem <= 24 * 3600) {
-        pill.classList.add('badge-amber');
-        if (ring) ring.classList.add('is-warning');
-      } else {
-        pill.classList.add('badge-emerald');
-      }
-
-      if (ring) ring.style.strokeDashoffset = offset.toFixed(1);
-      if (ringPct) ringPct.textContent = pctNum + '%';
-      if (ringSub) ringSub.textContent = dict.ringTotal(warrantyHours);
-
-      $('heroPillText').textContent = hrs >= 1 ? dict.pillActive(hrs) : dict.pillActiveMins(Math.max(1, mins));
-      $('heroSub').textContent = dict.heroSubActive;
-    } else {
-      heroCard.classList.add('is-expired');
-      pill.classList.add('badge-danger');
-      $('heroPillText').textContent = dict.pillExpired;
-      $('heroSub').textContent = dict.heroSubExpired;
-      if (ring) {
-        ring.classList.add('is-urgent');
-        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-      }
-      if (ringPct) ringPct.textContent = '0%';
-      if (ringSub) ringSub.textContent = dict.ringExpired;
-    }
-
-    // Early-Bird 24h eligibility banner before confirm
-    const ebLeft = (o.early_bird_eligible_until || 0) - now;
-    const showEbPrompt = !isSecured && o.status !== 'disputed' && ebLeft > 0 && Boolean(o.loyalty);
-    $('earlyBirdCallout').classList.toggle('hidden', !showEbPrompt);
-    if (showEbPrompt) {
-      const hLeft = Math.max(1, Math.ceil(ebLeft / 3600));
-      $('earlyBirdCalloutText').textContent = dict.earlyBirdPrompt(o.early_bird_bonus_points || 15, hLeft);
-    }
-  }
-
+  // ================= SHARED UI RENDERERS =================
   function applyVipPillStyle(el, tier) {
     const key = (tier && tier.key) || 'bronze';
     const tierClass = key === 'gold' ? 'badge-gold' : key === 'silver' ? 'badge-silver' : 'badge-bronze';
     el.className = 'badge ' + tierClass;
     const lbl = state.lang === 'ar' ? (tier?.label_ar || 'برونزي') : (tier?.label_en || 'Bronze');
     el.textContent = t().hubTierLabel(lbl);
-  }
-
-  function renderOrderLoyaltySection() {
-    const o = state.order;
-    const loy = o && o.loyalty;
-    const dict = t();
-
-    const hubUrl = o.hub_url || (loy && loy.hub_url) || null;
-    $('openHubBtn').classList.toggle('hidden', !hubUrl);
-    $('loyOpenHubBtn').classList.toggle('hidden', !hubUrl);
-    if (hubUrl) {
-      $('openHubBtn').setAttribute('href', hubUrl);
-      $('openHubBtnText').textContent = dict.openHubBtn;
-      $('loyOpenHubBtn').setAttribute('href', hubUrl);
-      $('loyOpenHubText').textContent = dict.openHubBtn;
-    }
-
-    if (!loy) {
-      $('portalTabs').classList.add('hidden');
-      $('loyaltyTeaserBtn').classList.add('hidden');
-      switchPortalSection('warranty');
-      return;
-    }
-
-    const bal = Number(loy.total_points_balance || 0);
-    const balQar = Number(loy.balance_value_qar || 0).toFixed(2);
-    const earned = Number(loy.points_earned_this_order || 0) + (o.early_bird_awarded ? (o.early_bird_bonus_points || 15) : 0);
-    const redeemPts = Number(loy.redeemable_points || Math.floor(bal / 100) * 100);
-    const redeemQar = Number(loy.redeemable_qar || ((redeemPts / 100) * 2)).toFixed(2);
-    const leftToNext = bal < 100 ? (100 - bal) : Number(loy.points_to_next_tier || (100 - (bal % 100)));
-    const progressPct = bal < 100 ? Math.min(100, bal) : (bal % 100);
-    const tier = loy.tier || o.tier || { key: 'bronze', label_ar: 'برونزي', label_en: 'Bronze', points_per_50_qar: 30 };
-
-    $('portalTabs').classList.remove('hidden');
-    $('tabBtnWarranty').textContent = dict.tabWarranty;
-    $('tabLoyaltyLabel').textContent = dict.tabLoyalty;
-    $('tabLoyaltyBadge').textContent = bal + ' ' + dict.ptsUnit;
-
-    $('loyaltyTeaserBtn').classList.remove('hidden');
-    $('teaserHeading').textContent = dict.teaserHeading;
-    $('teaserEarnedBadge').classList.toggle('hidden', earned <= 0);
-    if (earned > 0) $('teaserEarnedBadge').textContent = dict.teaserEarned(earned);
-    $('teaserBalance').textContent = bal + ' ' + dict.ptsUnit + ' (' + balQar + ' ' + dict.qarUnit + ')';
-    $('teaserArrow').textContent = dict.teaserCta;
-    $('teaserBarFill').style.width = Math.max(4, progressPct) + '%';
-    $('teaserBarFill').classList.toggle('is-emerald', bal >= 100);
-    $('teaserSub').textContent = bal >= 100 ? dict.loyRedeemTitle(redeemQar) : dict.loyMilestoneSubLeft(leftToNext);
-
-    $('loyHeroLabel').textContent = dict.loyHeroLabel;
-    applyVipPillStyle($('loyTierPill'), tier);
-    $('loyHeroBalance').textContent = bal + ' ' + dict.ptsUnit;
-    $('loyHeroQar').textContent = dict.loyHeroQar(balQar);
-    $('loyOrderEarnedPill').classList.toggle('hidden', earned <= 0);
-    if (earned > 0) $('loyOrderEarnedPill').textContent = dict.loyOrderEarned(earned);
-    $('loyRuleText').textContent = dict.loyRule(tier.points_per_50_qar || 30);
-
-    const canRedeem = redeemPts >= 100;
-    $('loyRedeemReadyCard').classList.toggle('hidden', !canRedeem);
-    if (canRedeem) {
-      $('loyRedeemTitle').textContent = dict.loyRedeemTitle(redeemQar);
-      $('loyRedeemDesc').textContent = dict.loyRedeemDesc(redeemPts, redeemQar);
-      $('loyRedeemWaText').textContent = dict.loyRedeemWaBtn;
-      $('loyRedeemWaBtn').setAttribute('href', buildSupportWaUrl(dict.loyRedeemWaMsg('#' + o.order_ref, redeemPts, redeemQar)));
-    }
-
-    $('loyMilestoneTitle').textContent = bal < 100 ? dict.loyMilestoneFirst : dict.loyMilestoneNext;
-    $('loyMilestonePct').textContent = progressPct + '%';
-    $('loyMilestoneFill').style.width = Math.max(2, progressPct) + '%';
-    $('loyMilestoneFill').classList.toggle('is-emerald', canRedeem);
-    $('loyMilestoneSub').textContent = dict.loyMilestoneSubLeft(leftToNext);
-
-    $('loyHistoryTitle').textContent = dict.loyHistoryTitle;
-    renderLedgerRows($('loyHistoryCard'), loy.recent_history || [], false);
-
-    switchPortalSection(state.activeSection);
   }
 
   function renderLedgerRows(container, items, showBalanceAfter) {
@@ -769,6 +735,882 @@
     }
   }
 
+  function renderRedemptionsHistory(container, countBadge, items) {
+    const dict = t();
+    container.textContent = '';
+    const list = Array.isArray(items) ? items : [];
+    if (countBadge) countBadge.textContent = String(list.length);
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = dict.redemptionsHistoryEmpty;
+      container.appendChild(empty);
+      return;
+    }
+
+    for (const r of list) {
+      const card = document.createElement('div');
+      card.className = 'redemption-row is-' + (r.status || 'pending');
+
+      const top = document.createElement('div');
+      top.className = 'redemption-row-top';
+
+      const ptsEl = document.createElement('strong');
+      ptsEl.className = 'redemption-pts-main tabular-nums';
+      ptsEl.textContent =
+        r.points_requested + ' ' + dict.ptsUnit + ' (' + formatDual(r.discount_value_qar, r.discount_value_sar) + ')';
+
+      const stBadge = document.createElement('span');
+      if (r.status === 'approved') {
+        stBadge.className = 'badge badge-emerald';
+        stBadge.textContent = dict.redemptionStatusApproved;
+      } else if (r.status === 'rejected') {
+        stBadge.className = 'badge badge-danger';
+        stBadge.textContent = dict.redemptionStatusRejected;
+      } else {
+        stBadge.className = 'badge badge-amber';
+        stBadge.textContent = dict.redemptionStatusPending;
+      }
+
+      top.append(ptsEl, stBadge);
+      card.appendChild(top);
+
+      if (r.status === 'approved' && r.coupon_code) {
+        const cpWrap = document.createElement('div');
+        cpWrap.className = 'redemption-row-top';
+        const pill = document.createElement('span');
+        pill.className = 'redemption-coupon-pill';
+        pill.textContent = dict.redemptionCouponLabel(r.coupon_code);
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-emerald btn-sm';
+        copyBtn.textContent = dict.copyCode;
+        copyBtn.addEventListener('click', () => copyToClipboard(r.coupon_code));
+        cpWrap.append(pill, copyBtn);
+        card.appendChild(cpWrap);
+      }
+
+      if (r.staff_notes) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'redemption-note';
+        noteEl.textContent = r.staff_notes;
+        card.appendChild(noteEl);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'redemption-meta tabular-nums';
+      const createdSpan = document.createElement('span');
+      createdSpan.textContent = formatDateIso(r.created_at);
+      meta.appendChild(createdSpan);
+      if (r.order_reference) {
+        const refSpan = document.createElement('span');
+        refSpan.textContent = '#' + r.order_reference;
+        meta.appendChild(refSpan);
+      }
+      card.appendChild(meta);
+
+      container.appendChild(card);
+    }
+  }
+
+  function renderLoyaltyGuideInto(container, formula, currentTierKey) {
+    const dict = t();
+    const f = formula || DEFAULT_FORMULA;
+    container.textContent = '';
+
+    function makeCard(icon, title, bodyEl) {
+      const card = document.createElement('article');
+      card.className = 'guide-card';
+      const head = document.createElement('div');
+      head.className = 'guide-card-head';
+      const ico = document.createElement('span');
+      ico.className = 'guide-icon-badge';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = icon;
+      const h3 = document.createElement('h3');
+      h3.className = 'guide-card-title';
+      h3.textContent = title;
+      head.append(ico, h3);
+      card.append(head, bodyEl);
+      return card;
+    }
+
+    // 1. How to earn
+    const earnP = document.createElement('p');
+    earnP.className = 'guide-card-body';
+    earnP.textContent = dict.guideEarnBody(f);
+    container.appendChild(makeCard('✦', dict.guideEarnTitle, earnP));
+
+    // 2. Point values in QAR & SAR
+    const valP = document.createElement('p');
+    valP.className = 'guide-card-body tabular-nums';
+    valP.textContent = dict.guideValueBody(f);
+    container.appendChild(makeCard('◈', dict.guideValueTitle, valP));
+
+    // 3. Membership Tiers
+    const tiersGrid = document.createElement('div');
+    tiersGrid.className = 'guide-tiers-list';
+    const tiers = Array.isArray(f.tiers) && f.tiers.length ? f.tiers : DEFAULT_FORMULA.tiers;
+    for (const tier of tiers) {
+      const tCard = document.createElement('div');
+      const isCur = currentTierKey && tier.key === currentTierKey;
+      tCard.className = 'guide-tier-card' + (isCur ? ' is-current-tier' : '');
+
+      const top = document.createElement('div');
+      top.className = 'order-row-top';
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (tier.key === 'gold' ? 'badge-gold' : tier.key === 'silver' ? 'badge-silver' : 'badge-bronze');
+      badge.textContent = state.lang === 'ar' ? tier.label_ar : tier.label_en;
+      top.appendChild(badge);
+      if (isCur) {
+        const curPill = document.createElement('span');
+        curPill.className = 'badge badge-brand';
+        curPill.textContent = dict.guideTierCurrentTag;
+        top.appendChild(curPill);
+      }
+
+      const range = document.createElement('div');
+      range.className = 'kpi-mini-sub tabular-nums';
+      range.textContent = dict.guideTierRange(tier);
+
+      const perk = document.createElement('div');
+      perk.className = 'guide-card-body';
+      perk.textContent = state.lang === 'ar' ? tier.perk_ar : tier.perk_en;
+
+      tCard.append(top, range, perk);
+      tiersGrid.appendChild(tCard);
+    }
+    container.appendChild(makeCard('★', dict.guideTiersTitle, tiersGrid));
+
+    // 4. Redemption Steps
+    const ol = document.createElement('ol');
+    ol.className = 'guide-steps-list';
+    for (const stepText of dict.guideSteps(f)) {
+      const li = document.createElement('li');
+      li.textContent = stepText;
+      ol.appendChild(li);
+    }
+    container.appendChild(makeCard('🎁', dict.guideStepsTitle, ol));
+
+    // 5. Rejected Request Guarantee
+    const rejP = document.createElement('p');
+    rejP.className = 'guide-card-body';
+    rejP.textContent = dict.guideRejectBody;
+    container.appendChild(makeCard('↩', dict.guideRejectTitle, rejP));
+  }
+
+  function renderWarrantyHistoryLists(activeContainer, expiredContainer, expiredEmptyEl, activeCountEl, expiredCountEl, historyObj, isOrderMode) {
+    const dict = t();
+    const now = nowSynced();
+    const activeList = (historyObj && historyObj.active_warranties) || [];
+    const expiredList = (historyObj && historyObj.expired_warranties) || [];
+
+    activeContainer.textContent = '';
+    expiredContainer.textContent = '';
+    if (activeCountEl) activeCountEl.textContent = String(activeList.length);
+    if (expiredCountEl) expiredCountEl.textContent = String(expiredList.length);
+
+    if (!activeList.length) {
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = dict.histActiveEmpty;
+      activeContainer.appendChild(empty);
+    } else {
+      for (const item of activeList) {
+        const card = document.createElement('div');
+        card.className = 'order-row is-active-warranty';
+
+        const main = document.createElement('div');
+        main.className = 'order-row-main';
+
+        const top = document.createElement('div');
+        top.className = 'order-row-top';
+        const ref = document.createElement('span');
+        ref.className = 'order-ref-mono';
+        ref.textContent = '#' + item.order_ref;
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'referral-btns';
+        if (item.is_current) {
+          const curB = document.createElement('span');
+          curB.className = 'badge badge-brand';
+          curB.textContent = dict.histCurrentBadge;
+          badgesWrap.appendChild(curB);
+        }
+        const stPill = document.createElement('span');
+        if (item.is_secured) {
+          stPill.className = 'badge badge-emerald';
+          stPill.textContent = dict.histSecuredBadge;
+        } else if (item.status === 'disputed') {
+          stPill.className = 'badge badge-danger';
+          stPill.textContent = dict.histDisputedBadge;
+        } else {
+          stPill.className = 'badge badge-amber tabular-nums';
+          stPill.setAttribute('data-hist-exp', String(item.warranty_expires_at || item.expires_at || 0));
+          stPill.textContent = dict.hubActivePill(formatHms((item.warranty_expires_at || item.expires_at || 0) - now));
+        }
+        badgesWrap.appendChild(stPill);
+        top.append(ref, badgesWrap);
+
+        const title = document.createElement('div');
+        title.className = 'order-row-title';
+        title.textContent = item.product_name || item.service_title;
+
+        const dates = document.createElement('div');
+        dates.className = 'order-dates-strip tabular-nums';
+        const dBuy = document.createElement('span');
+        dBuy.textContent = dict.histPurchaseDate(formatDateSec(item.purchase_date || item.delivered_at));
+        const dExp = document.createElement('span');
+        dExp.textContent = dict.histExpiryDate(formatDateSec(item.warranty_expires_at || item.expires_at));
+        dates.append(dBuy, dExp);
+
+        main.append(top, title, dates);
+        card.appendChild(main);
+
+        const act = document.createElement('div');
+        act.className = 'order-row-actions';
+        if (isOrderMode && item.is_current) {
+          const btnBack = document.createElement('button');
+          btnBack.type = 'button';
+          btnBack.className = 'btn btn-primary btn-sm btn-full';
+          btnBack.textContent = dict.histViewCurrentBtn;
+          btnBack.addEventListener('click', () => switchPortalSection('warranty'));
+          act.appendChild(btnBack);
+        } else if (item.tracking_url) {
+          const a = document.createElement('a');
+          a.href = item.tracking_url;
+          a.className = 'btn btn-primary btn-sm btn-full';
+          a.textContent = dict.histSwitchOrderBtn;
+          act.appendChild(a);
+        }
+        if (act.childNodes.length > 0) card.appendChild(act);
+        activeContainer.appendChild(card);
+      }
+    }
+
+    if (!expiredList.length) {
+      if (expiredEmptyEl) {
+        expiredEmptyEl.classList.remove('hidden');
+        const txt = expiredEmptyEl.querySelector('strong');
+        if (txt) txt.textContent = dict.histExpiredEmpty;
+      }
+    } else {
+      if (expiredEmptyEl) expiredEmptyEl.classList.add('hidden');
+      for (const item of expiredList) {
+        const card = document.createElement('div');
+        card.className = 'order-row';
+
+        const main = document.createElement('div');
+        main.className = 'order-row-main';
+
+        const top = document.createElement('div');
+        top.className = 'order-row-top';
+        const ref = document.createElement('span');
+        ref.className = 'order-ref-mono';
+        ref.textContent = '#' + item.order_ref;
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'referral-btns';
+        const expPill = document.createElement('span');
+        expPill.className = 'badge badge-silver';
+        expPill.textContent = dict.histExpiredBadge;
+        badgesWrap.appendChild(expPill);
+        if (item.is_secured) {
+          const secPill = document.createElement('span');
+          secPill.className = 'badge badge-emerald';
+          secPill.textContent = dict.histSecuredBadge;
+          badgesWrap.appendChild(secPill);
+        }
+        top.append(ref, badgesWrap);
+
+        const title = document.createElement('div');
+        title.className = 'order-row-title';
+        title.textContent = item.product_name || item.service_title;
+
+        const dates = document.createElement('div');
+        dates.className = 'order-dates-strip tabular-nums';
+        const dBuy = document.createElement('span');
+        dBuy.textContent = dict.histPurchaseDate(formatDateSec(item.purchase_date || item.delivered_at));
+        const dExp = document.createElement('span');
+        dExp.textContent = dict.histExpiryDate(formatDateSec(item.warranty_expires_at || item.expires_at));
+        dates.append(dBuy, dExp);
+
+        main.append(top, title, dates);
+        card.appendChild(main);
+
+        const act = document.createElement('div');
+        act.className = 'order-row-actions';
+        if (item.is_secured && item.verification_hash) {
+          const btnCert = document.createElement('button');
+          btnCert.type = 'button';
+          btnCert.className = 'btn btn-secondary btn-sm';
+          btnCert.textContent = dict.printCertBtn;
+          btnCert.addEventListener('click', () => openPrintableCertificate(item));
+          act.appendChild(btnCert);
+        }
+        if (item.tracking_url && !item.is_current) {
+          const a = document.createElement('a');
+          a.href = item.tracking_url;
+          a.className = 'btn btn-secondary btn-sm';
+          a.textContent = dict.histSwitchOrderBtn;
+          act.appendChild(a);
+        }
+        if (act.childNodes.length > 0) card.appendChild(act);
+        expiredContainer.appendChild(card);
+      }
+    }
+  }
+
+  // ================= INTERACTIVE REDEMPTION CONTROLLER =================
+  function setupRedeemControls({
+    prefix,
+    availablePoints,
+    formula,
+    selectedVal,
+    onSelectChange
+  }) {
+    const dict = t();
+    const minPts = Number(formula.min_redeem_points || 100);
+    const canRedeem = availablePoints >= minPts;
+
+    const notEnoughBox = $(prefix + 'NotEnoughBox');
+    const notEnoughText = $(prefix + 'NotEnoughText');
+    const form = $(prefix + 'Form');
+    const input = $(prefix + 'PointsInput');
+    const slider = $(prefix + 'PointsSlider');
+    const minLbl = $(prefix + 'SliderMin');
+    const maxLbl = $(prefix + 'SliderMax');
+    const previewLbl = $(prefix + 'PreviewLabel');
+    const previewVal = $(prefix + 'PreviewValue');
+    const holdNote = $(prefix + 'HoldNote');
+    const submitBtn = $(prefix + 'SubmitBtn');
+    const submitText = $(prefix + 'SubmitBtnText');
+    const minBadge = $(prefix + 'MinBadge');
+    const cardTitle = $(prefix + 'CardTitle');
+    const cardSub = $(prefix + 'CardSub');
+    const ptsLabel = $(prefix + 'PointsLabel');
+
+    if (cardTitle) cardTitle.textContent = dict.redeemCardTitle;
+    if (cardSub) cardSub.textContent = dict.redeemCardSub;
+    if (minBadge) minBadge.textContent = dict.redeemMinBadge(minPts);
+    if (ptsLabel) ptsLabel.textContent = dict.redeemPointsLabel;
+    if (previewLbl) previewLbl.textContent = dict.redeemPreviewLabel;
+    if (holdNote) holdNote.textContent = dict.redeemHoldNote;
+    if (submitText) submitText.textContent = state.redeemBusy ? dict.redeemSubmitting : dict.redeemSubmitBtn;
+
+    const p100Btn = prefix === 'redeem' ? $('redeemPreset100') : $('hubPreset100');
+    if (p100Btn) p100Btn.textContent = dict.redeemPresetAll;
+
+    if (notEnoughBox) notEnoughBox.classList.toggle('hidden', canRedeem);
+    if (!canRedeem && notEnoughText) {
+      notEnoughText.textContent = dict.redeemNotEnough(minPts, availablePoints);
+    }
+
+    if (form) form.classList.toggle('hidden', !canRedeem);
+    if (!canRedeem) return;
+
+    const clamped = Math.max(minPts, Math.min(availablePoints, Math.floor(Number(selectedVal || availablePoints))));
+    onSelectChange(clamped);
+
+    input.min = String(minPts);
+    input.max = String(availablePoints);
+    input.value = String(clamped);
+
+    slider.min = String(minPts);
+    slider.max = String(availablePoints);
+    slider.value = String(clamped);
+
+    if (minLbl) minLbl.textContent = minPts + ' ' + dict.ptsUnit;
+    if (maxLbl) maxLbl.textContent = availablePoints + ' ' + dict.ptsUnit;
+
+    const { qar, sar } = computeDiscountFromPoints(clamped, formula);
+    if (previewVal) previewVal.textContent = formatDual(qar, sar);
+    if (submitBtn) submitBtn.disabled = state.redeemBusy || clamped < minPts || clamped > availablePoints;
+  }
+
+  function updateRedeemPreviewOnly(prefix, rawPoints, availablePoints, formula, onSelectChange) {
+    const minPts = Number(formula.min_redeem_points || 100);
+    const parsed = Math.floor(Number(rawPoints || 0));
+    const clampedForSlider = Math.max(minPts, Math.min(availablePoints, Number.isFinite(parsed) ? parsed : minPts));
+    onSelectChange(parsed);
+
+    const slider = $(prefix + 'PointsSlider');
+    const previewVal = $(prefix + 'PreviewValue');
+    const submitBtn = $(prefix + 'SubmitBtn');
+    const errBox = $(prefix + 'FormError');
+    if (errBox) errBox.classList.add('hidden');
+
+    if (slider) slider.value = String(clampedForSlider);
+    const { qar, sar } = computeDiscountFromPoints(Math.max(0, parsed), formula);
+    if (previewVal) previewVal.textContent = formatDual(qar, sar);
+    if (submitBtn) {
+      submitBtn.disabled = state.redeemBusy || !Number.isInteger(parsed) || parsed < minPts || parsed > availablePoints;
+    }
+  }
+
+  function renderSuccessBanner(bannerPrefix, redemption) {
+    const banner = $(bannerPrefix + 'SuccessBanner');
+    if (!banner) return;
+    if (!redemption) {
+      banner.classList.add('hidden');
+      return;
+    }
+    const dict = t();
+    banner.classList.remove('hidden');
+    $(bannerPrefix + 'SuccessTitle').textContent = dict.redeemSuccessTitle;
+    $(bannerPrefix + 'SuccessText').textContent = dict.redeemSuccessText;
+    $(bannerPrefix + 'SuccessMeta').textContent = dict.redeemSuccessMeta(
+      redemption.points_requested,
+      Number(redemption.discount_value_qar || 0).toFixed(2),
+      Number(redemption.discount_value_sar || 0).toFixed(2)
+    );
+  }
+
+  async function submitRedemptionRequest(isHub) {
+    if (state.redeemBusy) return;
+    const prefix = isHub ? 'hubRedeem' : 'redeem';
+    const errBox = $(prefix + 'FormError');
+    if (errBox) errBox.classList.add('hidden');
+
+    const formula = getActiveFormula();
+    const minPts = Number(formula.min_redeem_points || 100);
+    const input = $(prefix + 'PointsInput');
+    const pts = Math.floor(Number(input ? input.value : 0));
+    const available = isHub
+      ? Number(state.hub?.customer?.available_points ?? state.hub?.customer?.points_balance ?? 0)
+      : Number(state.order?.loyalty?.available_points ?? state.order?.loyalty?.total_points_balance ?? 0);
+
+    if (!Number.isInteger(pts) || pts < minPts || pts > available) {
+      if (errBox) {
+        errBox.textContent = t().redeemNotEnough(minPts, available);
+        errBox.classList.remove('hidden');
+      }
+      return;
+    }
+
+    state.redeemBusy = true;
+    if (isHub) renderHub();
+    else renderOrderLoyaltySection();
+
+    try {
+      const qs = isHub ? '?c=' + encodeURIComponent(state.token) : '?t=' + encodeURIComponent(state.token);
+      const res = await fetch(API_BASE + '/api/portal/loyalty/redeem' + qs, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points_requested: pts })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || t().netErr);
+      }
+
+      state.lastRedemption = data.redemption || null;
+
+      if (isHub && state.hub) {
+        state.hub.customer.points_balance = data.available_points;
+        state.hub.customer.available_points = data.available_points;
+        state.hub.customer.reserved_points = data.reserved_points;
+        state.hub.customer.balance_value_qar = data.available_value_qar;
+        state.hub.customer.available_value_qar = data.available_value_qar;
+        state.hub.customer.available_value_sar = data.available_value_sar;
+        state.hub.customer.reserved_value_qar = data.reserved_value_qar;
+        state.hub.customer.reserved_value_sar = data.reserved_value_sar;
+        if (state.hub.loyalty) {
+          state.hub.loyalty.available_points = data.available_points;
+          state.hub.loyalty.reserved_points = data.reserved_points;
+          state.hub.loyalty.available_value_qar = data.available_value_qar;
+          state.hub.loyalty.available_value_sar = data.available_value_sar;
+          state.hub.loyalty.reserved_value_qar = data.reserved_value_qar;
+          state.hub.loyalty.reserved_value_sar = data.reserved_value_sar;
+          state.hub.loyalty.redemptions = [data.redemption].concat(state.hub.loyalty.redemptions || []);
+        }
+        state.hub.redemptions = [data.redemption].concat(state.hub.redemptions || []);
+        state.selectedPointsHub = Math.min(data.available_points, minPts);
+      } else if (state.order && state.order.loyalty) {
+        const loy = state.order.loyalty;
+        loy.available_points = data.available_points;
+        loy.total_points_balance = data.available_points;
+        loy.reserved_points = data.reserved_points;
+        loy.available_value_qar = data.available_value_qar;
+        loy.balance_value_qar = data.available_value_qar;
+        loy.available_value_sar = data.available_value_sar;
+        loy.reserved_value_qar = data.reserved_value_qar;
+        loy.reserved_value_sar = data.reserved_value_sar;
+        loy.redemptions = [data.redemption].concat(loy.redemptions || []);
+        state.selectedPointsOrder = Math.min(data.available_points, minPts);
+      }
+
+      showToast(t().redeemSuccessTitle);
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = err.message || t().netErr;
+        errBox.classList.remove('hidden');
+      } else {
+        showToast(err.message || t().netErr);
+      }
+    } finally {
+      state.redeemBusy = false;
+      if (isHub) {
+        renderHub();
+        const banner = $('hubRedeemSuccessBanner');
+        if (banner && !banner.classList.contains('hidden')) {
+          banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else {
+        renderOrderLoyaltySection();
+        const banner = $('redeemSuccessBanner');
+        if (banner && !banner.classList.contains('hidden')) {
+          banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+  }
+
+  // ================= PRINTABLE CERTIFICATE MODAL =================
+  function openPrintableCertificate(orderObj) {
+    const dict = t();
+    $('certPrintBtn').textContent = dict.certPrintAction;
+    $('certCloseBtn').textContent = dict.certCloseAction;
+    $('certTitleText').textContent = dict.certTitle;
+    $('certVerifiedBadge').textContent = dict.certVerified;
+    $('certHashLabel').textContent = dict.certHashLabel;
+
+    const info = $('certInfoGrid');
+    info.textContent = '';
+    const confirmedTs = orderObj.secured_at || orderObj.confirmed_at;
+    const fields = [
+      [dict.certFields.orderRef, '#' + orderObj.order_ref],
+      [dict.certFields.product, orderObj.product_name || orderObj.service_title],
+      [dict.certFields.amount, Number(orderObj.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit],
+      [dict.certFields.delivered, formatDateSec(orderObj.delivered_at)],
+      [dict.certFields.confirmed, formatDateSec(confirmedTs)],
+      [dict.certFields.earlyBird, orderObj.early_bird_awarded ? '+15 ' + dict.ptsUnit : '—']
+    ];
+
+    for (const pair of fields) {
+      const box = document.createElement('div');
+      box.className = 'cert-info-item';
+      const lbl = document.createElement('span');
+      lbl.textContent = pair[0];
+      const val = document.createElement('strong');
+      val.textContent = pair[1];
+      box.append(lbl, val);
+      info.appendChild(box);
+    }
+
+    const stepsContainer = $('certChecklistRows');
+    stepsContainer.textContent = '';
+    const stepLabels = dict.stepsByType[orderObj.service_type] || dict.stepsByType.default;
+    const chk = orderObj.checklist || {};
+    for (const k of CHECKLIST_KEYS) {
+      const row = document.createElement('div');
+      row.className = 'cert-check-row';
+      const left = document.createElement('span');
+      left.textContent = '✓ ' + stepLabels[k];
+      const right = document.createElement('span');
+      right.className = 'badge badge-emerald';
+      right.textContent = chk[k] !== false ? dict.stepDone : dict.stepPending;
+      row.append(left, right);
+      stepsContainer.appendChild(row);
+    }
+
+    $('certHashValue').textContent = orderObj.verification_hash || '—';
+    $('certOverlay').classList.remove('hidden');
+  }
+
+  // ================= MODE 1: INDIVIDUAL ORDER (?t=) =================
+  function switchPortalSection(sec) {
+    const valid = ['warranty', 'history', 'loyalty', 'guide'];
+    state.activeSection = valid.includes(sec) ? sec : 'warranty';
+
+    const panels = {
+      warranty: $('panelWarranty'),
+      history: $('panelHistory'),
+      loyalty: $('panelLoyalty'),
+      guide: $('panelGuide')
+    };
+    const buttons = {
+      warranty: $('tabBtnWarranty'),
+      history: $('tabBtnHistory'),
+      loyalty: $('tabBtnLoyalty'),
+      guide: $('tabBtnGuide')
+    };
+
+    for (const key of valid) {
+      const isAct = state.activeSection === key;
+      if (panels[key]) panels[key].classList.toggle('hidden', !isAct);
+      if (buttons[key]) {
+        buttons[key].classList.toggle('active', isAct);
+        buttons[key].setAttribute('aria-selected', isAct ? 'true' : 'false');
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateOrderCountdown() {
+    if (state.mode !== 'order' || !state.order) return;
+    const o = state.order;
+    const dict = t();
+    const now = nowSynced();
+    const isSecured = Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed';
+    const warrantyHours = Number(o.warranty_hours || 72);
+    const totalSecs = Math.max(1, warrantyHours * 3600);
+    const rem = Math.max(0, o.warranty_expires_at - now);
+
+    const hrs = Math.floor(rem / 3600);
+    const mins = Math.floor((rem % 3600) / 60);
+    const secs = rem % 60;
+
+    $('tHours').textContent = String(hrs).padStart(2, '0');
+    $('tMins').textContent = String(mins).padStart(2, '0');
+    $('tSecs').textContent = String(secs).padStart(2, '0');
+    $('lblHours').textContent = dict.hours;
+    $('lblMins').textContent = dict.mins;
+    $('lblSecs').textContent = dict.secs;
+
+    const heroCard = $('heroCard');
+    const pill = $('heroPill');
+    const ring = $('countdownRingProgress');
+    const ringPct = $('countdownRingPercent');
+    const ringSub = $('countdownRingSub');
+
+    heroCard.classList.remove('is-expired', 'is-secured');
+    pill.className = 'badge';
+    if (ring) {
+      ring.classList.remove('is-warning', 'is-urgent', 'is-secured');
+    }
+
+    if (isSecured) {
+      heroCard.classList.add('is-secured');
+      pill.classList.add('badge-emerald');
+      $('heroPillText').textContent = dict.pillSecured;
+      $('heroSub').textContent = dict.heroSubSecured;
+      if (ring) {
+        ring.classList.add('is-secured');
+        ring.setAttribute('stroke-dashoffset', '0');
+      }
+      if (ringPct) ringPct.textContent = '✓';
+      if (ringSub) ringSub.textContent = dict.ringSecured;
+    } else if (rem > 0) {
+      const ratio = Math.max(0, Math.min(1, rem / totalSecs));
+      const pctNum = Math.max(1, Math.round(ratio * 100));
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+
+      if (rem <= 6 * 3600) {
+        pill.classList.add('badge-danger');
+        if (ring) ring.classList.add('is-urgent');
+      } else if (rem <= 24 * 3600) {
+        pill.classList.add('badge-amber');
+        if (ring) ring.classList.add('is-warning');
+      } else {
+        pill.classList.add('badge-emerald');
+      }
+
+      if (ring) ring.setAttribute('stroke-dashoffset', offset.toFixed(1));
+      if (ringPct) ringPct.textContent = pctNum + '%';
+      if (ringSub) ringSub.textContent = dict.ringTotal(warrantyHours);
+
+      $('heroPillText').textContent = hrs >= 1 ? dict.pillActive(hrs) : dict.pillActiveMins(Math.max(1, mins));
+      $('heroSub').textContent = dict.heroSubActive;
+    } else {
+      heroCard.classList.add('is-expired');
+      pill.classList.add('badge-danger');
+      $('heroPillText').textContent = dict.pillExpired;
+      $('heroSub').textContent = dict.heroSubExpired;
+      if (ring) {
+        ring.classList.add('is-urgent');
+        ring.setAttribute('stroke-dashoffset', String(RING_CIRCUMFERENCE));
+      }
+      if (ringPct) ringPct.textContent = '0%';
+      if (ringSub) ringSub.textContent = dict.ringExpired;
+    }
+
+    // Live tick any active timers inside the History tab too
+    document.querySelectorAll('[data-hist-exp]').forEach((el) => {
+      const exp = Number(el.getAttribute('data-hist-exp') || 0);
+      el.textContent = dict.hubActivePill(formatHms(exp - now));
+    });
+
+    const ebLeft = (o.early_bird_eligible_until || 0) - now;
+    const showEbPrompt = !isSecured && o.status !== 'disputed' && ebLeft > 0 && Boolean(o.loyalty);
+    $('earlyBirdCallout').classList.toggle('hidden', !showEbPrompt);
+    if (showEbPrompt) {
+      const hLeft = Math.max(1, Math.ceil(ebLeft / 3600));
+      $('earlyBirdCalloutText').textContent = dict.earlyBirdPrompt(o.early_bird_bonus_points || 15, hLeft);
+    }
+  }
+
+  function renderOrderHistorySection() {
+    const o = state.order;
+    const dict = t();
+    $('historyBackBtnText').textContent = dict.backToCountdown;
+    $('historyBackBottomText').textContent = dict.backToCountdown;
+    $('histActiveTitle').textContent = dict.histActiveTitle;
+    $('histActiveSub').textContent = dict.histActiveSub;
+    $('histExpiredTitle').textContent = dict.histExpiredTitle;
+    $('histExpiredSub').textContent = dict.histExpiredSub;
+    $('warrantyToHistoryText').textContent = dict.viewHistoryShortcut;
+
+    const hist = o.warranty_history || { active_warranties: [], expired_warranties: [], total_count: 0 };
+    const total = Number(hist.total_count || ((hist.active_warranties || []).length + (hist.expired_warranties || []).length));
+    $('tabHistoryBadge').classList.toggle('hidden', total <= 0);
+    $('tabHistoryBadge').textContent = String(total);
+
+    renderWarrantyHistoryLists(
+      $('histActiveList'),
+      $('histExpiredList'),
+      $('histExpiredEmpty'),
+      $('histActiveCount'),
+      $('histExpiredCount'),
+      hist,
+      true
+    );
+  }
+
+  function renderOrderGuideSection() {
+    const dict = t();
+    const formula = getActiveFormula();
+    const curTierKey = state.order?.loyalty?.tier?.key || state.order?.tier?.key || null;
+
+    $('guideBackBtnText').textContent = dict.backToCountdown;
+    $('guideBackBottomText').textContent = dict.backToCountdown;
+    $('guideHeroTitle').textContent = dict.guideHeroTitle;
+    $('guideHeroSub').textContent = dict.guideHeroSub;
+    $('guideClaimNowText').textContent = dict.guideClaimNow;
+
+    renderLoyaltyGuideInto($('guideSectionsWrap'), formula, curTierKey);
+  }
+
+  function renderOrderLoyaltySection() {
+    const o = state.order;
+    const loy = o && o.loyalty;
+    const dict = t();
+    const formula = getActiveFormula();
+
+    $('loyaltyBackBtnText').textContent = dict.backToCountdown;
+    $('tabWarrantyLabel').textContent = dict.tabWarranty;
+    $('tabHistoryLabel').textContent = dict.tabHistory;
+    $('tabLoyaltyLabel').textContent = dict.tabLoyalty;
+    $('tabGuideLabel').textContent = dict.tabGuide;
+
+    const hubUrl = o.hub_url || (loy && loy.hub_url) || null;
+    $('openHubBtn').classList.toggle('hidden', !hubUrl);
+    $('loyOpenHubBtn').classList.toggle('hidden', !hubUrl);
+    if (hubUrl) {
+      $('openHubBtn').setAttribute('href', hubUrl);
+      $('openHubBtnText').textContent = dict.openHubBtn;
+      $('loyOpenHubBtn').setAttribute('href', hubUrl);
+      $('loyOpenHubText').textContent = dict.openHubBtn;
+    }
+
+    if (!loy) {
+      $('tabLoyaltyBadge').classList.add('hidden');
+      $('loyaltyTeaserBtn').classList.add('hidden');
+      $('loyDashboardWrap').classList.add('hidden');
+      $('loyNoAccountCard').classList.remove('hidden');
+      $('loyNoAccountTitle').textContent = dict.loyNoAccountTitle;
+      $('loyNoAccountDesc').textContent = dict.loyNoAccountDesc;
+      $('loyNoAccountGuideBtn').textContent = dict.loyNoAccountGuideBtn;
+      return;
+    }
+
+    $('loyNoAccountCard').classList.add('hidden');
+    $('loyDashboardWrap').classList.remove('hidden');
+
+    const avail = Number(loy.available_points ?? loy.total_points_balance ?? 0);
+    const reserved = Number(loy.reserved_points || 0);
+    const availQar = Number(loy.available_value_qar ?? loy.balance_value_qar ?? 0);
+    const availSar = Number(loy.available_value_sar ?? (availQar * Number(formula.sar_per_qar || 1.03)));
+    const resQar = Number(loy.reserved_value_qar ?? 0);
+    const resSar = Number(loy.reserved_value_sar ?? (resQar * Number(formula.sar_per_qar || 1.03)));
+
+    const earned = Number(loy.points_earned_this_order || 0) + (o.early_bird_awarded ? (o.early_bird_bonus_points || 15) : 0);
+    const leftToNext = avail < 100 ? (100 - avail) : (100 - (avail % 100));
+    const progressPct = avail < 100 ? Math.min(100, avail) : (avail % 100);
+    const tier = loy.tier || o.tier || { key: 'bronze', label_ar: 'برونزي', label_en: 'Bronze', points_per_50_qar: 30, tier_progress_percent: 0 };
+
+    $('tabLoyaltyBadge').classList.remove('hidden');
+    $('tabLoyaltyBadge').textContent = avail + ' ' + dict.ptsUnit;
+
+    // Teaser on Warranty tab
+    $('loyaltyTeaserBtn').classList.remove('hidden');
+    $('teaserHeading').textContent = dict.teaserHeading;
+    $('teaserEarnedBadge').classList.toggle('hidden', earned <= 0);
+    if (earned > 0) $('teaserEarnedBadge').textContent = dict.teaserEarned(earned);
+    $('teaserBalance').textContent = avail + ' ' + dict.ptsUnit + ' (' + formatDual(availQar, availSar) + ')';
+    $('teaserArrow').textContent = dict.teaserCta;
+    setBarPercent($('teaserBarFill'), Math.max(avail > 0 ? 5 : 0, progressPct));
+    $('teaserBarFill').classList.toggle('is-emerald', avail >= 100);
+    $('teaserSub').textContent = reserved > 0
+      ? dict.loyReservedHeld(resQar.toFixed(2), resSar.toFixed(2))
+      : dict.loyMilestoneSubLeft(leftToNext);
+
+    // Loyalty Dashboard KPI Hero
+    $('loyHeroLabel').textContent = dict.loyHeroLabel;
+    applyVipPillStyle($('loyTierPill'), tier);
+    $('loyKpiAvailLabel').textContent = dict.loyKpiAvailLabel;
+    $('loyHeroBalance').textContent = avail.toLocaleString('en-US') + ' ' + dict.ptsUnit;
+    $('loyHeroDualVal').textContent = '= ' + formatDual(availQar, availSar);
+
+    $('loyKpiReservedLabel').textContent = dict.loyKpiReservedLabel;
+    $('loyKpiReservedBox').classList.toggle('is-reserved-active', reserved > 0);
+    $('loyReservedBalance').textContent = (reserved > 0 ? '⏳ ' : '') + reserved.toLocaleString('en-US') + ' ' + dict.ptsUnit;
+    $('loyReservedDualVal').textContent = reserved > 0
+      ? dict.loyReservedHeld(resQar.toFixed(2), resSar.toFixed(2))
+      : dict.loyReservedNone;
+
+    $('loyOrderEarnedPill').classList.toggle('hidden', earned <= 0);
+    if (earned > 0) $('loyOrderEarnedPill').textContent = dict.loyOrderEarned(earned);
+
+    // Tier progress
+    const tierLbl = state.lang === 'ar' ? tier.label_ar : tier.label_en;
+    const tierPct = Number(tier.tier_progress_percent || 0);
+    $('loyTierNameText').textContent = dict.hubTierLabel(tierLbl);
+    $('loyTierPctBadge').textContent = tierPct + '%';
+    setBarPercent($('loyTierFill'), tierPct);
+    if (tier.next_tier_key) {
+      const nextLbl = state.lang === 'ar' ? tier.next_tier_label_ar : tier.next_tier_label_en;
+      $('loyTierNextSub').textContent = dict.hubTierNext(tier.points_to_next_tier, nextLbl);
+    } else {
+      $('loyTierNextSub').textContent = dict.hubTierMax;
+    }
+
+    $('loyRuleText').textContent = dict.loyRule(
+      tier.points_per_50_qar || 30,
+      Number(formula.qar_per_100_points || 2).toFixed(2),
+      Number(formula.sar_per_100_points || 2.06).toFixed(2)
+    );
+    $('openRedeemPanelBtnText').textContent = dict.openRedeemPanelBtn;
+    $('loyaltyToGuideText').textContent = dict.loyaltyToGuideBtn;
+
+    // Success Banner
+    renderSuccessBanner('redeem', state.lastRedemption);
+
+    // Interactive Claim Panel
+    setupRedeemControls({
+      prefix: 'redeem',
+      availablePoints: avail,
+      formula,
+      selectedVal: state.selectedPointsOrder,
+      onSelectChange: (v) => { state.selectedPointsOrder = v; }
+    });
+
+    // Redemptions History
+    $('redemptionsHistoryTitle').textContent = dict.redemptionsHistoryTitle;
+    renderRedemptionsHistory($('redemptionsHistoryList'), $('redemptionsHistoryCount'), loy.redemptions || []);
+
+    // Next 100-pt milestone
+    $('loyMilestoneTitle').textContent = avail < 100 ? dict.loyMilestoneFirst : dict.loyMilestoneNext;
+    $('loyMilestonePct').textContent = progressPct + '%';
+    setBarPercent($('loyMilestoneFill'), progressPct);
+    $('loyMilestoneFill').classList.toggle('is-emerald', avail >= 100);
+    $('loyMilestoneSub').textContent = dict.loyMilestoneSubLeft(leftToNext);
+
+    $('loyHistoryTitle').textContent = dict.loyHistoryTitle;
+    renderLedgerRows($('loyHistoryCard'), loy.recent_history || [], false);
+  }
+
   function renderOrder() {
     const o = state.order;
     if (!o) return;
@@ -799,7 +1641,7 @@
 
     const doneCount = CHECKLIST_KEYS.filter((k) => Boolean(o.checklist[k])).length;
     const fill = $('checklistBarFill');
-    fill.style.width = doneCount * 25 + '%';
+    setBarPercent(fill, doneCount * 25);
     fill.classList.toggle('is-emerald', doneCount === 4);
     $('checklistSummary').textContent = dict.progress(doneCount);
 
@@ -865,7 +1707,10 @@
     }
 
     updateOrderCountdown();
+    renderOrderHistorySection();
     renderOrderLoyaltySection();
+    renderOrderGuideSection();
+    switchPortalSection(state.activeSection);
   }
 
   async function toggleChecklistItem(key, nextValue) {
@@ -928,8 +1773,13 @@
         state.order.early_bird_awarded = true;
         if (state.order.loyalty) {
           const ebPts = Number(data.early_bird_points || 15);
-          state.order.loyalty.total_points_balance = Number(state.order.loyalty.total_points_balance || 0) + ebPts;
-          state.order.loyalty.balance_value_qar = Number(((state.order.loyalty.total_points_balance / 100) * 2).toFixed(2));
+          const nextAvail = Number(state.order.loyalty.available_points ?? state.order.loyalty.total_points_balance ?? 0) + ebPts;
+          const { qar, sar } = computeDiscountFromPoints(nextAvail, getActiveFormula());
+          state.order.loyalty.available_points = nextAvail;
+          state.order.loyalty.total_points_balance = nextAvail;
+          state.order.loyalty.available_value_qar = qar;
+          state.order.loyalty.balance_value_qar = qar;
+          state.order.loyalty.available_value_sar = sar;
         }
       }
       showToast(data.early_bird_bonus_awarded ? t().earlyBirdWon(data.early_bird_points || 15) : t().securedTitle);
@@ -942,10 +1792,36 @@
   }
 
   // ================= MODE 2: PERMANENT CUSTOMER HUB (?c=) =================
+  function switchHubSection(sec) {
+    const valid = ['loyalty', 'history', 'guide'];
+    state.activeHubSection = valid.includes(sec) ? sec : 'loyalty';
+
+    const panels = {
+      loyalty: $('hubPanelLoyalty'),
+      history: $('hubPanelHistory'),
+      guide: $('hubPanelGuide')
+    };
+    const buttons = {
+      loyalty: $('hubTabLoyaltyBtn'),
+      history: $('hubTabHistoryBtn'),
+      guide: $('hubTabGuideBtn')
+    };
+
+    for (const key of valid) {
+      const isAct = state.activeHubSection === key;
+      if (panels[key]) panels[key].classList.toggle('hidden', !isAct);
+      if (buttons[key]) {
+        buttons[key].classList.toggle('active', isAct);
+        buttons[key].setAttribute('aria-selected', isAct ? 'true' : 'false');
+      }
+    }
+  }
+
   function renderHub() {
     if (!state.hub) return;
     const dict = t();
     const c = state.hub.customer;
+    const formula = getActiveFormula();
     applyDirection();
 
     $('loadingCard').classList.add('hidden');
@@ -954,34 +1830,43 @@
     $('hubContent').classList.remove('hidden');
 
     $('orderRefBadge').textContent = dict.hubHeaderBadge;
+    $('hubTabLoyaltyLabel').textContent = dict.tabLoyalty;
+    $('hubTabHistoryLabel').textContent = dict.tabHistory;
+    $('hubTabGuideLabel').textContent = dict.tabGuide;
 
-    // Card 1: Digital Loyalty Card
+    // Card 1: Digital Loyalty KPIs
     $('hubCustName').textContent = c.name || dict.hubGuestName;
     $('hubCustPhone').textContent = c.phone_masked;
     applyVipPillStyle($('hubVipBadge'), c.tier);
 
-    const bal = Number(c.points_balance || 0);
-    const balQar = Number(c.balance_value_qar || 0).toFixed(2);
-    const redeemPts = Number(c.redeemable_points || Math.floor(bal / 100) * 100);
-    const redeemQar = Number(c.redeemable_qar || ((redeemPts / 100) * 2)).toFixed(2);
+    const bal = Number(c.available_points ?? c.points_balance ?? 0);
+    const reserved = Number(c.reserved_points || 0);
+    const balQar = Number(c.available_value_qar ?? c.balance_value_qar ?? 0);
+    const balSar = Number(c.available_value_sar ?? (balQar * Number(formula.sar_per_qar || 1.03)));
+    const resQar = Number(c.reserved_value_qar ?? 0);
+    const resSar = Number(c.reserved_value_sar ?? (resQar * Number(formula.sar_per_qar || 1.03)));
     const leftMilestone = bal < 100 ? (100 - bal) : Number(c.points_to_next_milestone || (100 - (bal % 100)));
     const pct = bal < 100 ? Math.min(100, bal) : (bal % 100);
 
-    const hubPtsEl = $('hubBalancePts');
-    hubPtsEl.textContent = '';
-    hubPtsEl.append(document.createTextNode(bal + ' ' + dict.ptsUnit));
-    const qarInline = document.createElement('span');
-    qarInline.className = 'points-qar-sub';
-    qarInline.textContent = '= ' + balQar + ' ' + dict.qarUnit;
-    hubPtsEl.appendChild(qarInline);
+    $('hubKpiAvailLabel').textContent = dict.loyKpiAvailLabel;
+    $('hubBalancePts').textContent = bal.toLocaleString('en-US') + ' ' + dict.ptsUnit;
+    $('hubBalanceDualVal').textContent = '= ' + formatDual(balQar, balSar);
 
-    $('hubBalanceQar').textContent = dict.loyRule(c.tier?.points_per_50_qar || 30);
+    $('hubKpiReservedLabel').textContent = dict.loyKpiReservedLabel;
+    $('hubKpiReservedBox').classList.toggle('is-reserved-active', reserved > 0);
+    $('hubReservedPts').textContent = (reserved > 0 ? '⏳ ' : '') + reserved.toLocaleString('en-US') + ' ' + dict.ptsUnit;
+    $('hubReservedDualVal').textContent = reserved > 0
+      ? dict.loyReservedHeld(resQar.toFixed(2), resSar.toFixed(2))
+      : dict.loyReservedNone;
 
-    $('hubRewardFill').style.width = Math.max(4, pct) + '%';
-    $('hubRewardSub').textContent =
-      redeemPts >= 100
-        ? dict.loyRedeemTitle(redeemQar) + ' · ' + dict.loyMilestoneSubLeft(leftMilestone)
-        : dict.loyMilestoneSubLeft(leftMilestone);
+    $('hubBalanceQar').textContent = dict.loyRule(
+      c.tier?.points_per_50_qar || 30,
+      Number(formula.qar_per_100_points || 2).toFixed(2),
+      Number(formula.sar_per_100_points || 2.06).toFixed(2)
+    );
+
+    setBarPercent($('hubRewardFill'), Math.max(bal > 0 ? 5 : 0, pct));
+    $('hubRewardSub').textContent = dict.loyMilestoneSubLeft(leftMilestone);
 
     if (c.tier && c.tier.next_tier_key) {
       const nextLbl = state.lang === 'ar' ? c.tier.next_tier_label_ar : c.tier.next_tier_label_en;
@@ -990,11 +1875,19 @@
       $('hubTierProgressWrap').textContent = dict.hubTierMax;
     }
 
-    $('hubRedeemWaBtn').classList.toggle('hidden', redeemPts < 100);
-    if (redeemPts >= 100) {
-      $('hubRedeemWaText').textContent = dict.loyRedeemWaBtn + ' (' + redeemQar + ' ' + dict.qarUnit + ')';
-      $('hubRedeemWaBtn').setAttribute('href', buildSupportWaUrl(dict.loyRedeemWaMsg(c.phone_masked, redeemPts, redeemQar)));
-    }
+    // Hub Success Banner & Interactive Claim Form
+    renderSuccessBanner('hubRedeem', state.lastRedemption);
+    setupRedeemControls({
+      prefix: 'hubRedeem',
+      availablePoints: bal,
+      formula,
+      selectedVal: state.selectedPointsHub,
+      onSelectChange: (v) => { state.selectedPointsHub = v; }
+    });
+
+    // Hub Redemptions History
+    $('hubRedemptionsTitle').textContent = dict.redemptionsHistoryTitle;
+    renderRedemptionsHistory($('hubRedemptionsList'), $('hubRedemptionsCount'), state.hub.redemptions || []);
 
     // Card 2: Referral Card
     $('hubRefTitle').textContent = dict.hubRefTitle;
@@ -1008,133 +1901,26 @@
       'https://wa.me/?text=' + encodeURIComponent(dict.hubShareWaMsg(c.referral_code || ''))
     );
 
-    // Card 3: Active & Past Orders Archive
-    const activeOrders = state.hub.active_orders || [];
-    const pastOrders = state.hub.past_orders || [];
-    const totalOrders = activeOrders.length + pastOrders.length;
-    $('hubOrdersTitle').textContent = dict.hubOrdersTitle;
-    $('hubOrdersCount').textContent = dict.hubOrdersCount(totalOrders);
+    // Hub Panel 2: Warranty & Order History
+    $('hubOrdersActiveTitle').textContent = dict.histActiveTitle;
+    $('hubOrdersExpiredTitle').textContent = dict.histExpiredTitle;
+    renderWarrantyHistoryLists(
+      $('hubActiveOrdersList'),
+      $('hubPastOrdersList'),
+      $('hubExpiredEmpty'),
+      $('hubOrdersActiveCount'),
+      $('hubOrdersExpiredCount'),
+      state.hub.warranty_history || { active_warranties: [], expired_warranties: [] },
+      false
+    );
 
-    const activeBox = $('hubActiveOrdersList');
-    const pastBox = $('hubPastOrdersList');
-    activeBox.textContent = '';
-    pastBox.textContent = '';
-    pastBox.classList.toggle('orders-group-gap', activeOrders.length > 0 && pastOrders.length > 0);
+    // Hub Panel 3: Full Loyalty Guide
+    $('hubGuideHeroTitle').textContent = dict.guideHeroTitle;
+    $('hubGuideHeroSub').textContent = dict.guideHeroSub;
+    $('hubGuideClaimNowText').textContent = dict.guideClaimNow;
+    renderLoyaltyGuideInto($('hubGuideSectionsWrap'), formula, c.tier ? c.tier.key : null);
 
-    if (totalOrders === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'history-empty';
-      empty.textContent = dict.hubOrdersEmpty;
-      pastBox.appendChild(empty);
-    } else {
-      const now = nowSynced();
-      for (const ao of activeOrders) {
-        const card = document.createElement('div');
-        card.className = 'order-row is-active-warranty';
-
-        const main = document.createElement('div');
-        main.className = 'order-row-main';
-
-        const top = document.createElement('div');
-        top.className = 'order-row-top';
-        const ref = document.createElement('span');
-        ref.className = 'order-ref-mono';
-        ref.textContent = '#' + ao.order_ref;
-        const timerPill = document.createElement('span');
-        timerPill.className = 'badge badge-amber tabular-nums';
-        timerPill.setAttribute('data-hub-exp', String(ao.expires_at));
-        timerPill.textContent = dict.hubActivePill(formatHms(ao.expires_at - now));
-        top.append(ref, timerPill);
-
-        const title = document.createElement('div');
-        title.className = 'order-row-title';
-        title.textContent = ao.product_name;
-
-        const meta = document.createElement('div');
-        meta.className = 'order-row-meta tabular-nums';
-        const chkSpan = document.createElement('span');
-        chkSpan.textContent = (ao.checklist_completed || 0) + '/4';
-        const ptsSpan = document.createElement('span');
-        const ebOpen = now < (ao.early_bird_eligible_until || 0);
-        ptsSpan.textContent =
-          (ao.points_awarded > 0 ? '+' + ao.points_awarded + ' ' + dict.ptsUnit : '') +
-          (ebOpen ? ' · ⚡ +15' : '');
-        meta.append(chkSpan, ptsSpan);
-
-        main.append(top, title, meta);
-        card.appendChild(main);
-
-        if (ao.tracking_url) {
-          const act = document.createElement('div');
-          act.className = 'order-row-actions';
-          const a = document.createElement('a');
-          a.href = ao.tracking_url;
-          a.className = 'btn btn-primary btn-sm btn-full';
-          a.textContent = dict.hubOpenChecklistBtn;
-          act.appendChild(a);
-          card.appendChild(act);
-        }
-        activeBox.appendChild(card);
-      }
-
-      for (const po of pastOrders) {
-        const card = document.createElement('div');
-        card.className = 'order-row';
-
-        const main = document.createElement('div');
-        main.className = 'order-row-main';
-
-        const top = document.createElement('div');
-        top.className = 'order-row-top';
-        const ref = document.createElement('span');
-        ref.className = 'order-ref-mono';
-        ref.textContent = '#' + po.order_ref;
-        const stPill = document.createElement('span');
-        const isSec = po.status === 'secured';
-        stPill.className = 'badge ' + (isSec ? 'badge-emerald' : 'badge-silver');
-        stPill.textContent = isSec ? dict.hubSecuredPill : dict.hubExpiredPill;
-        top.append(ref, stPill);
-
-        const title = document.createElement('div');
-        title.className = 'order-row-title';
-        title.textContent = po.product_name;
-
-        const meta = document.createElement('div');
-        meta.className = 'order-row-meta tabular-nums';
-        const dtSpan = document.createElement('span');
-        dtSpan.textContent = formatDateSec(po.confirmed_at || po.delivered_at);
-        const ptsSpan = document.createElement('span');
-        const totOrderPts = Number(po.points_awarded || 0) + (po.early_bird_awarded ? 15 : 0);
-        ptsSpan.textContent = totOrderPts > 0 ? '+' + totOrderPts + ' ' + dict.ptsUnit : Number(po.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit;
-        meta.append(dtSpan, ptsSpan);
-
-        main.append(top, title, meta);
-        card.appendChild(main);
-
-        const act = document.createElement('div');
-        act.className = 'order-row-actions';
-        if (isSec && po.verification_hash) {
-          const btnCert = document.createElement('button');
-          btnCert.type = 'button';
-          btnCert.className = 'btn btn-secondary btn-sm';
-          btnCert.textContent = dict.printCertBtn;
-          btnCert.addEventListener('click', () => openPrintableCertificate(po));
-          act.appendChild(btnCert);
-        } else if (!isSec && po.tracking_url) {
-          const a = document.createElement('a');
-          a.href = po.tracking_url;
-          a.className = 'btn btn-primary btn-sm';
-          a.textContent = dict.hubOpenChecklistBtn;
-          act.appendChild(a);
-        }
-        if (act.childNodes.length > 0) {
-          card.appendChild(act);
-        }
-        pastBox.appendChild(card);
-      }
-    }
-
-    // Card 4: Full Points Ledger
+    // Full Points Ledger
     $('hubLedgerTitle').textContent = dict.loyHistoryTitle;
     renderLedgerRows($('hubLedgerList'), state.hubLedgerItems, true);
 
@@ -1142,14 +1928,16 @@
     moreBtn.classList.toggle('hidden', state.hubLedgerNextOffset === null);
     moreBtn.disabled = state.loadingMoreLedger;
     moreBtn.textContent = dict.hubLoadMore;
+
+    switchHubSection(state.activeHubSection);
   }
 
   function tickHubTimers() {
     if (state.mode !== 'hub' || !state.hub) return;
     const now = nowSynced();
     const dict = t();
-    document.querySelectorAll('[data-hub-exp]').forEach((el) => {
-      const exp = Number(el.getAttribute('data-hub-exp') || 0);
+    document.querySelectorAll('[data-hist-exp]').forEach((el) => {
+      const exp = Number(el.getAttribute('data-hist-exp') || 0);
       el.textContent = dict.hubActivePill(formatHms(exp - now));
     });
   }
@@ -1180,7 +1968,7 @@
     }
   }
 
-  // ================= INIT & LISTENERS =================
+  // ================= INIT & EVENT WIRING =================
   async function init() {
     applyTheme(loadSavedTheme(), false);
 
@@ -1209,6 +1997,8 @@
         state.hubLedgerItems = (data.points_ledger && data.points_ledger.items) || [];
         state.hubLedgerNextOffset =
           data.points_ledger && data.points_ledger.has_more ? data.points_ledger.next_offset : null;
+        const availHub = Number(data.customer?.available_points ?? data.customer?.points_balance ?? 0);
+        state.selectedPointsHub = availHub;
         if (data.server_now) {
           state.clockOffset = data.server_now - Math.floor(Date.now() / 1000);
         }
@@ -1240,6 +2030,8 @@
       }
       state.order = data;
       state.lang = data.lang === 'en' ? 'en' : 'ar';
+      const availOrd = Number(data.loyalty?.available_points ?? data.loyalty?.total_points_balance ?? 0);
+      state.selectedPointsOrder = availOrd;
       if (data.server_now) {
         state.clockOffset = data.server_now - Math.floor(Date.now() / 1000);
       }
@@ -1274,9 +2066,89 @@
     }
   });
 
+  // Order Mode 4-Tab Navigation & Back-to-Countdown Buttons
   $('tabBtnWarranty').addEventListener('click', () => switchPortalSection('warranty'));
+  $('tabBtnHistory').addEventListener('click', () => switchPortalSection('history'));
   $('tabBtnLoyalty').addEventListener('click', () => switchPortalSection('loyalty'));
+  $('tabBtnGuide').addEventListener('click', () => switchPortalSection('guide'));
+
+  $('warrantyToHistoryBtn').addEventListener('click', () => switchPortalSection('history'));
   $('loyaltyTeaserBtn').addEventListener('click', () => switchPortalSection('loyalty'));
+  $('loyaltyToGuideBtn').addEventListener('click', () => switchPortalSection('guide'));
+  $('loyNoAccountGuideBtn').addEventListener('click', () => switchPortalSection('guide'));
+  $('guideClaimNowBtn').addEventListener('click', () => switchPortalSection('loyalty'));
+
+  $('historyBackBtn').addEventListener('click', () => switchPortalSection('warranty'));
+  $('historyBackBottomBtn').addEventListener('click', () => switchPortalSection('warranty'));
+  $('loyaltyBackBtn').addEventListener('click', () => switchPortalSection('warranty'));
+  $('guideBackBtn').addEventListener('click', () => switchPortalSection('warranty'));
+  $('guideBackBottomBtn').addEventListener('click', () => switchPortalSection('warranty'));
+
+  $('openRedeemPanelBtn').addEventListener('click', () => {
+    const card = $('redeemClaimCard');
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const inp = $('redeemPointsInput');
+      if (inp && !inp.disabled) inp.focus();
+    }
+  });
+
+  // Order Mode Redemption Slider / Input / Presets
+  $('redeemPointsInput').addEventListener('input', (e) => {
+    const avail = Number(state.order?.loyalty?.available_points ?? state.order?.loyalty?.total_points_balance ?? 0);
+    updateRedeemPreviewOnly('redeem', e.target.value, avail, getActiveFormula(), (v) => { state.selectedPointsOrder = v; });
+  });
+  $('redeemPointsSlider').addEventListener('input', (e) => {
+    const avail = Number(state.order?.loyalty?.available_points ?? state.order?.loyalty?.total_points_balance ?? 0);
+    $('redeemPointsInput').value = e.target.value;
+    updateRedeemPreviewOnly('redeem', e.target.value, avail, getActiveFormula(), (v) => { state.selectedPointsOrder = v; });
+  });
+  ['redeemPreset25', 'redeemPreset50', 'redeemPreset100'].forEach((id) => {
+    $(id).addEventListener('click', (e) => {
+      const pct = Number(e.currentTarget.getAttribute('data-pct') || 100);
+      const avail = Number(state.order?.loyalty?.available_points ?? state.order?.loyalty?.total_points_balance ?? 0);
+      const formula = getActiveFormula();
+      const minPts = Number(formula.min_redeem_points || 100);
+      const target = Math.max(minPts, Math.min(avail, Math.round((avail * pct) / 100)));
+      $('redeemPointsInput').value = String(target);
+      updateRedeemPreviewOnly('redeem', target, avail, formula, (v) => { state.selectedPointsOrder = v; });
+    });
+  });
+  $('redeemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitRedemptionRequest(false);
+  });
+
+  // Hub Mode Navigation & Redemption Controls
+  $('hubTabLoyaltyBtn').addEventListener('click', () => switchHubSection('loyalty'));
+  $('hubTabHistoryBtn').addEventListener('click', () => switchHubSection('history'));
+  $('hubTabGuideBtn').addEventListener('click', () => switchHubSection('guide'));
+  $('hubGuideClaimNowBtn').addEventListener('click', () => switchHubSection('loyalty'));
+
+  $('hubRedeemPointsInput').addEventListener('input', (e) => {
+    const avail = Number(state.hub?.customer?.available_points ?? state.hub?.customer?.points_balance ?? 0);
+    updateRedeemPreviewOnly('hubRedeem', e.target.value, avail, getActiveFormula(), (v) => { state.selectedPointsHub = v; });
+  });
+  $('hubRedeemPointsSlider').addEventListener('input', (e) => {
+    const avail = Number(state.hub?.customer?.available_points ?? state.hub?.customer?.points_balance ?? 0);
+    $('hubRedeemPointsInput').value = e.target.value;
+    updateRedeemPreviewOnly('hubRedeem', e.target.value, avail, getActiveFormula(), (v) => { state.selectedPointsHub = v; });
+  });
+  ['hubPreset25', 'hubPreset50', 'hubPreset100'].forEach((id) => {
+    $(id).addEventListener('click', (e) => {
+      const pct = Number(e.currentTarget.getAttribute('data-pct') || 100);
+      const avail = Number(state.hub?.customer?.available_points ?? state.hub?.customer?.points_balance ?? 0);
+      const formula = getActiveFormula();
+      const minPts = Number(formula.min_redeem_points || 100);
+      const target = Math.max(minPts, Math.min(avail, Math.round((avail * pct) / 100)));
+      $('hubRedeemPointsInput').value = String(target);
+      updateRedeemPreviewOnly('hubRedeem', target, avail, formula, (v) => { state.selectedPointsHub = v; });
+    });
+  });
+  $('hubRedeemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitRedemptionRequest(true);
+  });
 
   $('confirmBtn').addEventListener('click', confirmSecured);
 

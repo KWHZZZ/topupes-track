@@ -66,16 +66,25 @@
            MODE 1: INDIVIDUAL ORDER VIEW (?t=<token>)
            ========================================================= -->
       <div id="orderContent" class="view-stack hidden">
-        <!-- Segmented Navigation Tabs -->
-        <nav id="portalTabs" class="portal-tabs hidden" role="tablist">
-          <button id="tabBtnWarranty" type="button" class="portal-tab active" role="tab" aria-selected="true"></button>
+        <!-- 4-Tab Segmented Navigation Bar -->
+        <nav id="portalTabs" class="portal-tabs portal-tabs-4" role="tablist">
+          <button id="tabBtnWarranty" type="button" class="portal-tab active" role="tab" aria-selected="true">
+            <span id="tabWarrantyLabel">عداد الضمان</span>
+          </button>
+          <button id="tabBtnHistory" type="button" class="portal-tab" role="tab" aria-selected="false">
+            <span id="tabHistoryLabel">سجل الطلبات والضمان</span>
+            <span id="tabHistoryBadge" class="badge badge-silver tabular-nums hidden">0</span>
+          </button>
           <button id="tabBtnLoyalty" type="button" class="portal-tab" role="tab" aria-selected="false">
-            <span id="tabLoyaltyLabel"></span>
-            <span id="tabLoyaltyBadge" class="badge badge-emerald tabular-nums"></span>
+            <span id="tabLoyaltyLabel">نقاط الولاء والمكافآت</span>
+            <span id="tabLoyaltyBadge" class="badge badge-emerald tabular-nums hidden">0</span>
+          </button>
+          <button id="tabBtnGuide" type="button" class="portal-tab" role="tab" aria-selected="false">
+            <span id="tabGuideLabel">شرح نظام الولاء</span>
           </button>
         </nav>
 
-        <!-- SECTION 1: WARRANTY & SECURITY -->
+        <!-- VIEW 1: ACTIVE WARRANTY COUNTDOWN & SECURITY -->
         <div id="panelWarranty" class="view-stack">
           <!-- Countdown Ring Hero Card -->
           <section id="heroCard" class="card card-hero">
@@ -146,7 +155,7 @@
             </div>
 
             <div class="progress-track">
-              <div id="checklistBarFill" class="progress-fill"></div>
+              <div id="checklistBarFill" class="progress-fill p-0"></div>
             </div>
             <p id="checklistSummary" class="card-caption tabular-nums"></p>
 
@@ -195,10 +204,15 @@
             </div>
           </section>
 
-          <!-- Link to Permanent Customer Hub (?c=...) -->
-          <a id="openHubBtn" href="#" class="btn btn-secondary btn-full hidden">
-            <span id="openHubBtnText"></span>
-          </a>
+          <!-- Quick Navigation Cards (Warranty History & Permanent Hub) -->
+          <div class="quick-nav-row">
+            <button id="warrantyToHistoryBtn" type="button" class="btn btn-secondary btn-full">
+              <span id="warrantyToHistoryText"></span>
+            </button>
+            <a id="openHubBtn" href="#" class="btn btn-secondary btn-full hidden">
+              <span id="openHubBtnText"></span>
+            </a>
+          </div>
 
           <!-- Compact Loyalty Teaser Card on Warranty Tab -->
           <button id="loyaltyTeaserBtn" type="button" class="card loyalty-teaser hidden">
@@ -211,62 +225,242 @@
               <span id="teaserArrow" class="teaser-cta"></span>
             </div>
             <div class="progress-track">
-              <div id="teaserBarFill" class="progress-fill"></div>
+              <div id="teaserBarFill" class="progress-fill p-0"></div>
             </div>
             <div id="teaserSub" class="card-caption"></div>
           </button>
         </div>
 
-        <!-- SECTION 2: ORDER LOYALTY TAB -->
+        <!-- VIEW 2: COMPLETE WARRANTY & ORDER HISTORY -->
+        <div id="panelHistory" class="view-stack hidden">
+          <button id="historyBackBtn" type="button" class="btn btn-back-countdown btn-full">
+            <span id="historyBackBtnText">← العودة إلى عداد الضمان الحالي</span>
+          </button>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="histActiveTitle" class="card-title">الطلبات ذات الضمان الساري</h2>
+                <p id="histActiveSub" class="card-caption"></p>
+              </div>
+              <span id="histActiveCount" class="badge badge-emerald tabular-nums">0</span>
+            </div>
+            <div id="histActiveList" class="list-stack"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="histExpiredTitle" class="card-title">الطلبات السابقة المنتهي ضمانها</h2>
+                <p id="histExpiredSub" class="card-caption"></p>
+              </div>
+              <span id="histExpiredCount" class="badge badge-silver tabular-nums">0</span>
+            </div>
+            <div id="histExpiredList" class="list-stack"></div>
+            <div id="histExpiredEmpty" class="empty-status-card hidden">
+              <span class="empty-status-icon" aria-hidden="true">✓</span>
+              <strong id="histExpiredEmptyText">لا توجد طلبات سابقة منتهي ضمانها في سجلك حالياً</strong>
+            </div>
+          </section>
+
+          <button id="historyBackBottomBtn" type="button" class="btn btn-secondary btn-full">
+            <span id="historyBackBottomText">← العودة إلى عداد الضمان الحالي</span>
+          </button>
+        </div>
+
+        <!-- VIEW 3: LOYALTY POINTS DASHBOARD & INTERACTIVE REDEMPTION -->
         <div id="panelLoyalty" class="view-stack hidden">
+          <button id="loyaltyBackBtn" type="button" class="btn btn-back-countdown btn-full">
+            <span id="loyaltyBackBtnText">← العودة إلى عداد الضمان الحالي</span>
+          </button>
+
+          <!-- No Loyalty Account Fallback -->
+          <section id="loyNoAccountCard" class="card state-card hidden">
+            <h2 id="loyNoAccountTitle" class="card-title"></h2>
+            <p id="loyNoAccountDesc" class="state-desc"></p>
+            <div class="panel-actions-row">
+              <button id="loyNoAccountGuideBtn" type="button" class="btn btn-primary btn-full"></button>
+            </div>
+          </section>
+
+          <!-- Loyalty KPIs & Tier Hero -->
+          <div id="loyDashboardWrap" class="view-stack">
+            <section class="card card-hero card-loyalty-hero">
+              <div class="card-header">
+                <span id="loyHeroLabel" class="card-caption">النقاط المتاحة للاستبدال</span>
+                <span id="loyTierPill" class="badge badge-bronze"></span>
+              </div>
+
+              <div class="loyalty-kpi-grid">
+                <div class="loyalty-kpi-box is-primary-kpi">
+                  <span id="loyKpiAvailLabel" class="kpi-mini-label">النقاط المتاحة</span>
+                  <strong id="loyHeroBalance" class="points-hero-value tabular-nums">0</strong>
+                  <div id="loyHeroDualVal" class="dual-currency-pill tabular-nums"></div>
+                </div>
+
+                <div id="loyKpiReservedBox" class="loyalty-kpi-box">
+                  <span id="loyKpiReservedLabel" class="kpi-mini-label">النقاط المحجوزة (قيد المراجعة)</span>
+                  <strong id="loyReservedBalance" class="kpi-reserved-value tabular-nums">0</strong>
+                  <div id="loyReservedDualVal" class="kpi-mini-sub tabular-nums"></div>
+                </div>
+              </div>
+
+              <div id="loyOrderEarnedPill" class="badge badge-emerald hidden"></div>
+
+              <div class="tier-progress-panel">
+                <div class="tier-progress-head">
+                  <strong id="loyTierNameText" class="tier-progress-label"></strong>
+                  <span id="loyTierPctBadge" class="badge badge-gold tabular-nums">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="loyTierFill" class="progress-fill is-gold p-0"></div>
+                </div>
+                <p id="loyTierNextSub" class="card-caption"></p>
+              </div>
+
+              <div class="rule-strip">
+                <span id="loyRuleText"></span>
+              </div>
+
+              <div class="loyalty-hero-cta-row">
+                <button id="openRedeemPanelBtn" type="button" class="btn btn-primary btn-full">
+                  <span id="openRedeemPanelBtnText">🎁 المطالبة بقيمة الخصم</span>
+                </button>
+                <button id="loyaltyToGuideBtn" type="button" class="btn btn-secondary btn-full">
+                  <span id="loyaltyToGuideText">شرح نظام الولاء والمكافآت</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Post-Submission Confirmation Banner (⏳ + WhatsApp SVG Logo) -->
+            <section id="redeemSuccessBanner" class="card wa-confirm-banner hidden" role="status" aria-live="polite">
+              <div class="wa-confirm-inner">
+                <div class="wa-brand-circle" aria-hidden="true">
+                  <svg class="wa-brand-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm5.79 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
+                  </svg>
+                </div>
+                <div class="wa-confirm-copy">
+                  <strong id="redeemSuccessTitle" class="wa-confirm-title"></strong>
+                  <p id="redeemSuccessText" class="wa-confirm-desc"></p>
+                  <div id="redeemSuccessMeta" class="wa-confirm-meta tabular-nums"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Interactive Discount Claim Card -->
+            <section id="redeemClaimCard" class="card redeem-claim-card">
+              <div class="card-header">
+                <div>
+                  <h2 id="redeemCardTitle" class="card-title">🎁 المطالبة بقيمة الخصم</h2>
+                  <p id="redeemCardSub" class="card-caption"></p>
+                </div>
+                <span id="redeemMinBadge" class="badge badge-brand tabular-nums"></span>
+              </div>
+
+              <div id="redeemNotEnoughBox" class="callout callout-amber hidden">
+                <span class="callout-icon" aria-hidden="true">ℹ</span>
+                <p id="redeemNotEnoughText"></p>
+              </div>
+
+              <form id="redeemForm" class="redeem-form">
+                <div class="redeem-input-row">
+                  <label for="redeemPointsInput" id="redeemPointsLabel" class="redeem-label"></label>
+                  <input id="redeemPointsInput" type="number" inputmode="numeric" min="100" step="1" class="redeem-num-input tabular-nums" dir="ltr">
+                </div>
+
+                <div class="redeem-slider-wrap">
+                  <input id="redeemPointsSlider" type="range" min="100" max="100" step="1" value="100" class="redeem-slider" aria-label="Points to redeem">
+                  <div class="redeem-slider-bounds tabular-nums">
+                    <span id="redeemSliderMin">100</span>
+                    <span id="redeemSliderMax">100</span>
+                  </div>
+                </div>
+
+                <div class="redeem-presets">
+                  <button id="redeemPreset25" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="25">25%</button>
+                  <button id="redeemPreset50" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="50">50%</button>
+                  <button id="redeemPreset100" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="100">الكل</button>
+                </div>
+
+                <div class="redeem-preview-box">
+                  <span id="redeemPreviewLabel" class="redeem-preview-label">قيمة الخصم المستحقة:</span>
+                  <strong id="redeemPreviewValue" class="redeem-preview-val tabular-nums">0.00 ر.ق / 0.00 ر.س</strong>
+                </div>
+
+                <div class="callout callout-amber redeem-note-box">
+                  <span class="callout-icon" aria-hidden="true">⏳</span>
+                  <p id="redeemHoldNote"></p>
+                </div>
+
+                <div id="redeemFormError" class="callout callout-danger hidden"></div>
+
+                <button id="redeemSubmitBtn" type="submit" class="btn btn-emerald btn-full">
+                  <span id="redeemSubmitBtnText">🎁 تأكيد حجز النقاط والمطالبة بكود الخصم</span>
+                </button>
+              </form>
+            </section>
+
+            <!-- Redemption Requests History -->
+            <section class="card">
+              <div class="card-header">
+                <h2 id="redemptionsHistoryTitle" class="card-title">سجل طلبات الاستبدال</h2>
+                <span id="redemptionsHistoryCount" class="badge badge-silver tabular-nums">0</span>
+              </div>
+              <div id="redemptionsHistoryList" class="list-stack"></div>
+            </section>
+
+            <!-- Next 100-pt Milestone Card -->
+            <section class="card">
+              <div class="card-header">
+                <strong id="loyMilestoneTitle" class="card-title"></strong>
+                <span id="loyMilestonePct" class="badge badge-brand tabular-nums"></span>
+              </div>
+              <div class="progress-track">
+                <div id="loyMilestoneFill" class="progress-fill p-0"></div>
+              </div>
+              <p id="loyMilestoneSub" class="card-caption"></p>
+            </section>
+
+            <a id="loyOpenHubBtn" href="#" class="btn btn-secondary btn-full hidden">
+              <span id="loyOpenHubText"></span>
+            </a>
+
+            <!-- Points Ledger -->
+            <section class="card">
+              <div class="card-header">
+                <h2 id="loyHistoryTitle" class="card-title"></h2>
+              </div>
+              <div id="loyHistoryCard" class="list-stack"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW 4: DEDICATED FULL LOYALTY PROGRAM GUIDE -->
+        <div id="panelGuide" class="view-stack hidden">
+          <button id="guideBackBtn" type="button" class="btn btn-back-countdown btn-full">
+            <span id="guideBackBtnText">← العودة إلى عداد الضمان الحالي</span>
+          </button>
+
           <section class="card card-hero">
             <div class="card-header">
-              <span id="loyHeroLabel" class="card-caption"></span>
-              <span id="loyTierPill" class="badge badge-bronze"></span>
-            </div>
-            <div class="points-balance-line">
-              <span id="loyHeroBalance" class="points-hero-value tabular-nums">0</span>
-              <span id="loyHeroQar" class="points-qar-sub tabular-nums"></span>
-            </div>
-            <div id="loyOrderEarnedPill" class="badge badge-emerald hidden"></div>
-            <div class="rule-strip">
-              <span id="loyRuleText"></span>
-            </div>
-          </section>
-
-          <section id="loyRedeemReadyCard" class="card redeem-ready-card hidden">
-            <div class="redeem-ready-head">
-              <span class="redeem-star" aria-hidden="true">★</span>
               <div>
-                <h3 id="loyRedeemTitle"></h3>
-                <p id="loyRedeemDesc" class="card-caption"></p>
+                <h2 id="guideHeroTitle" class="card-title">دليل نظام الولاء والمكافآت</h2>
+                <p id="guideHeroSub" class="card-caption"></p>
               </div>
+              <span class="badge badge-gold">TopUpEs VIP</span>
             </div>
-            <a id="loyRedeemWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-full">
-              <span id="loyRedeemWaText"></span>
-            </a>
-          </section>
 
-          <section class="card">
-            <div class="card-header">
-              <strong id="loyMilestoneTitle" class="card-title"></strong>
-              <span id="loyMilestonePct" class="badge badge-brand tabular-nums"></span>
-            </div>
-            <div class="progress-track">
-              <div id="loyMilestoneFill" class="progress-fill"></div>
-            </div>
-            <p id="loyMilestoneSub" class="card-caption"></p>
-          </section>
+            <div id="guideSectionsWrap" class="guide-grid"></div>
 
-          <a id="loyOpenHubBtn" href="#" class="btn btn-secondary btn-full hidden">
-            <span id="loyOpenHubText"></span>
-          </a>
-
-          <section class="card">
-            <div class="card-header">
-              <h2 id="loyHistoryTitle" class="card-title"></h2>
+            <div class="guide-cta-stack">
+              <button id="guideClaimNowBtn" type="button" class="btn btn-emerald btn-full">
+                <span id="guideClaimNowText">🎁 المطالبة بنقاطك الآن</span>
+              </button>
+              <button id="guideBackBottomBtn" type="button" class="btn btn-secondary btn-full">
+                <span id="guideBackBottomText">← العودة إلى عداد الضمان الحالي</span>
+              </button>
             </div>
-            <div id="loyHistoryCard" class="list-stack"></div>
           </section>
         </div>
       </div>
@@ -275,68 +469,200 @@
            MODE 2: PERMANENT CUSTOMER HUB (?c=<token>)
            ========================================================= -->
       <div id="hubContent" class="view-stack hidden">
-        <!-- CARD 1: Digital Loyalty & VIP Card -->
-        <section class="card card-hero">
-          <div class="card-header">
-            <div class="hub-identity">
-              <strong id="hubCustName" class="card-title"></strong>
-              <span id="hubCustPhone" class="hub-cust-phone" dir="ltr"></span>
+        <!-- Hub Navigation Tabs -->
+        <nav id="hubTabs" class="portal-tabs portal-tabs-3" role="tablist">
+          <button id="hubTabLoyaltyBtn" type="button" class="portal-tab active" role="tab" aria-selected="true">
+            <span id="hubTabLoyaltyLabel">نقاط الولاء والمكافآت</span>
+          </button>
+          <button id="hubTabHistoryBtn" type="button" class="portal-tab" role="tab" aria-selected="false">
+            <span id="hubTabHistoryLabel">سجل الطلبات والضمان</span>
+          </button>
+          <button id="hubTabGuideBtn" type="button" class="portal-tab" role="tab" aria-selected="false">
+            <span id="hubTabGuideLabel">شرح نظام الولاء</span>
+          </button>
+        </nav>
+
+        <!-- HUB PANEL 1: LOYALTY & REDEMPTION -->
+        <div id="hubPanelLoyalty" class="view-stack">
+          <!-- CARD 1: Digital Loyalty & VIP Card -->
+          <section class="card card-hero card-loyalty-hero">
+            <div class="card-header">
+              <div class="hub-identity">
+                <strong id="hubCustName" class="card-title"></strong>
+                <span id="hubCustPhone" class="hub-cust-phone" dir="ltr"></span>
+              </div>
+              <span id="hubVipBadge" class="badge badge-bronze"></span>
             </div>
-            <span id="hubVipBadge" class="badge badge-bronze"></span>
-          </div>
 
-          <div id="hubBalancePts" class="points-hero-value tabular-nums">0</div>
-          <div id="hubBalanceQar" class="card-caption"></div>
-
-          <div class="progress-track">
-            <div id="hubRewardFill" class="progress-fill is-emerald"></div>
-          </div>
-          <div id="hubRewardSub" class="card-caption"></div>
-          <div id="hubTierProgressWrap" class="hub-tier-sub"></div>
-
-          <div class="hub-wa-wrap">
-            <a id="hubRedeemWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-full hidden">
-              <span id="hubRedeemWaText"></span>
-            </a>
-          </div>
-        </section>
-
-        <!-- CARD 2: Referral Invite Card -->
-        <section class="card">
-          <div class="card-header">
-            <h2 id="hubRefTitle" class="card-title"></h2>
-            <span id="hubRefCountBadge" class="badge badge-brand tabular-nums"></span>
-          </div>
-          <p id="hubRefDesc" class="card-caption"></p>
-          <div class="referral-code-box">
-            <code id="hubRefCodeText" class="referral-code-text" dir="ltr">TU-XXXXXX</code>
-            <div class="referral-btns">
-              <button id="hubCopyRefBtn" type="button" class="btn btn-primary btn-sm"></button>
-              <a id="hubShareRefWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm"></a>
+            <div class="loyalty-kpi-grid">
+              <div class="loyalty-kpi-box is-primary-kpi">
+                <span id="hubKpiAvailLabel" class="kpi-mini-label">النقاط المتاحة</span>
+                <div id="hubBalancePts" class="points-hero-value tabular-nums">0</div>
+                <div id="hubBalanceDualVal" class="dual-currency-pill tabular-nums"></div>
+              </div>
+              <div id="hubKpiReservedBox" class="loyalty-kpi-box">
+                <span id="hubKpiReservedLabel" class="kpi-mini-label">النقاط المحجوزة (قيد المراجعة)</span>
+                <strong id="hubReservedPts" class="kpi-reserved-value tabular-nums">0</strong>
+                <div id="hubReservedDualVal" class="kpi-mini-sub tabular-nums"></div>
+              </div>
             </div>
-          </div>
-        </section>
 
-        <!-- CARD 3: All Orders & Warranties Archive -->
-        <section class="card">
-          <div class="card-header">
-            <h2 id="hubOrdersTitle" class="card-title"></h2>
-            <span id="hubOrdersCount" class="badge badge-silver tabular-nums"></span>
-          </div>
-          <div id="hubActiveOrdersList" class="list-stack"></div>
-          <div id="hubPastOrdersList" class="list-stack orders-group-gap"></div>
-        </section>
+            <div id="hubBalanceQar" class="card-caption"></div>
 
-        <!-- CARD 4: Full Points Ledger -->
-        <section class="card">
-          <div class="card-header">
-            <h2 id="hubLedgerTitle" class="card-title"></h2>
-          </div>
-          <div id="hubLedgerList" class="list-stack"></div>
-          <div class="load-more-wrap">
-            <button id="hubLoadMoreBtn" type="button" class="btn btn-secondary btn-full hidden"></button>
-          </div>
-        </section>
+            <div class="progress-track">
+              <div id="hubRewardFill" class="progress-fill is-emerald p-0"></div>
+            </div>
+            <div id="hubRewardSub" class="card-caption"></div>
+            <div id="hubTierProgressWrap" class="hub-tier-sub"></div>
+          </section>
+
+          <!-- Hub Post-Submission Confirmation Banner -->
+          <section id="hubRedeemSuccessBanner" class="card wa-confirm-banner hidden" role="status" aria-live="polite">
+            <div class="wa-confirm-inner">
+              <div class="wa-brand-circle" aria-hidden="true">
+                <svg class="wa-brand-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm5.79 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
+                </svg>
+              </div>
+              <div class="wa-confirm-copy">
+                <strong id="hubRedeemSuccessTitle" class="wa-confirm-title"></strong>
+                <p id="hubRedeemSuccessText" class="wa-confirm-desc"></p>
+                <div id="hubRedeemSuccessMeta" class="wa-confirm-meta tabular-nums"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hub Interactive Claim Card -->
+          <section class="card redeem-claim-card">
+            <div class="card-header">
+              <div>
+                <h2 id="hubRedeemCardTitle" class="card-title">🎁 المطالبة بقيمة الخصم</h2>
+                <p id="hubRedeemCardSub" class="card-caption"></p>
+              </div>
+              <span id="hubRedeemMinBadge" class="badge badge-brand tabular-nums"></span>
+            </div>
+
+            <div id="hubRedeemNotEnoughBox" class="callout callout-amber hidden">
+              <span class="callout-icon" aria-hidden="true">ℹ</span>
+              <p id="hubRedeemNotEnoughText"></p>
+            </div>
+
+            <form id="hubRedeemForm" class="redeem-form">
+              <div class="redeem-input-row">
+                <label for="hubRedeemPointsInput" id="hubRedeemPointsLabel" class="redeem-label"></label>
+                <input id="hubRedeemPointsInput" type="number" inputmode="numeric" min="100" step="1" class="redeem-num-input tabular-nums" dir="ltr">
+              </div>
+
+              <div class="redeem-slider-wrap">
+                <input id="hubRedeemPointsSlider" type="range" min="100" max="100" step="1" value="100" class="redeem-slider" aria-label="Points to redeem">
+                <div class="redeem-slider-bounds tabular-nums">
+                  <span id="hubRedeemSliderMin">100</span>
+                  <span id="hubRedeemSliderMax">100</span>
+                </div>
+              </div>
+
+              <div class="redeem-presets">
+                <button id="hubPreset25" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="25">25%</button>
+                <button id="hubPreset50" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="50">50%</button>
+                <button id="hubPreset100" type="button" class="btn btn-secondary btn-sm redeem-preset-btn" data-pct="100">الكل</button>
+              </div>
+
+              <div class="redeem-preview-box">
+                <span id="hubRedeemPreviewLabel" class="redeem-preview-label">قيمة الخصم المستحقة:</span>
+                <strong id="hubRedeemPreviewValue" class="redeem-preview-val tabular-nums">0.00 ر.ق / 0.00 ر.س</strong>
+              </div>
+
+              <div class="callout callout-amber redeem-note-box">
+                <span class="callout-icon" aria-hidden="true">⏳</span>
+                <p id="hubRedeemHoldNote"></p>
+              </div>
+
+              <div id="hubRedeemFormError" class="callout callout-danger hidden"></div>
+
+              <button id="hubRedeemSubmitBtn" type="submit" class="btn btn-emerald btn-full">
+                <span id="hubRedeemSubmitBtnText">🎁 تأكيد حجز النقاط والمطالبة بكود الخصم</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Hub Redemptions History -->
+          <section class="card">
+            <div class="card-header">
+              <h2 id="hubRedemptionsTitle" class="card-title">سجل طلبات الاستبدال</h2>
+              <span id="hubRedemptionsCount" class="badge badge-silver tabular-nums">0</span>
+            </div>
+            <div id="hubRedemptionsList" class="list-stack"></div>
+          </section>
+
+          <!-- CARD 2: Referral Invite Card -->
+          <section class="card">
+            <div class="card-header">
+              <h2 id="hubRefTitle" class="card-title"></h2>
+              <span id="hubRefCountBadge" class="badge badge-brand tabular-nums"></span>
+            </div>
+            <p id="hubRefDesc" class="card-caption"></p>
+            <div class="referral-code-box">
+              <code id="hubRefCodeText" class="referral-code-text" dir="ltr">TU-XXXXXX</code>
+              <div class="referral-btns">
+                <button id="hubCopyRefBtn" type="button" class="btn btn-primary btn-sm"></button>
+                <a id="hubShareRefWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm"></a>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 4: Full Points Ledger -->
+          <section class="card">
+            <div class="card-header">
+              <h2 id="hubLedgerTitle" class="card-title"></h2>
+            </div>
+            <div id="hubLedgerList" class="list-stack"></div>
+            <div class="load-more-wrap">
+              <button id="hubLoadMoreBtn" type="button" class="btn btn-secondary btn-full hidden"></button>
+            </div>
+          </section>
+        </div>
+
+        <!-- HUB PANEL 2: ORDERS & WARRANTY HISTORY -->
+        <div id="hubPanelHistory" class="view-stack hidden">
+          <section class="card">
+            <div class="card-header">
+              <h2 id="hubOrdersActiveTitle" class="card-title">الطلبات ذات الضمان الساري</h2>
+              <span id="hubOrdersActiveCount" class="badge badge-emerald tabular-nums">0</span>
+            </div>
+            <div id="hubActiveOrdersList" class="list-stack"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 id="hubOrdersExpiredTitle" class="card-title">الطلبات السابقة المنتهي ضمانها</h2>
+              <span id="hubOrdersExpiredCount" class="badge badge-silver tabular-nums">0</span>
+            </div>
+            <div id="hubPastOrdersList" class="list-stack"></div>
+            <div id="hubExpiredEmpty" class="empty-status-card hidden">
+              <span class="empty-status-icon" aria-hidden="true">✓</span>
+              <strong id="hubExpiredEmptyText">لا توجد طلبات سابقة منتهي ضمانها في سجلك حالياً</strong>
+            </div>
+          </section>
+        </div>
+
+        <!-- HUB PANEL 3: FULL LOYALTY GUIDE -->
+        <div id="hubPanelGuide" class="view-stack hidden">
+          <section class="card card-hero">
+            <div class="card-header">
+              <div>
+                <h2 id="hubGuideHeroTitle" class="card-title">دليل نظام الولاء والمكافآت</h2>
+                <p id="hubGuideHeroSub" class="card-caption"></p>
+              </div>
+              <span class="badge badge-gold">TopUpEs VIP</span>
+            </div>
+            <div id="hubGuideSectionsWrap" class="guide-grid"></div>
+            <div class="guide-cta-stack">
+              <button id="hubGuideClaimNowBtn" type="button" class="btn btn-emerald btn-full">
+                <span id="hubGuideClaimNowText">🎁 المطالبة بنقاطك الآن</span>
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
 

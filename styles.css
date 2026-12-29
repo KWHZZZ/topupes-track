@@ -1548,3 +1548,543 @@ body {
     color: #111827 !important;
   }
 }
+
+/* ==========================================================================
+   UPGRADE PACK 2: 4-Tab Nav, Back-to-Countdown, History, Redemption & Guide
+   (100% Pure CSS — Zero Inline Styles / Zero .style. Assignments)
+   ========================================================================== */
+
+/* Pure CSS Width Percentage Classes for CSP-Safe Progress Bars */
+.p-0 { width: 0%; }
+.p-2 { width: 2%; }
+.p-5 { width: 5%; }
+.p-10 { width: 10%; }
+.p-15 { width: 15%; }
+.p-20 { width: 20%; }
+.p-25 { width: 25%; }
+.p-30 { width: 30%; }
+.p-35 { width: 35%; }
+.p-40 { width: 40%; }
+.p-45 { width: 45%; }
+.p-50 { width: 50%; }
+.p-55 { width: 55%; }
+.p-60 { width: 60%; }
+.p-65 { width: 65%; }
+.p-70 { width: 70%; }
+.p-75 { width: 75%; }
+.p-80 { width: 80%; }
+.p-85 { width: 85%; }
+.p-90 { width: 90%; }
+.p-95 { width: 95%; }
+.p-100 { width: 100%; }
+
+.progress-fill.is-gold {
+  background: linear-gradient(90deg, #B45309, #EAB308);
+}
+
+/* 3-Tab and 4-Tab Segmented Navigation */
+.portal-tabs-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.portal-tabs-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portal-tabs-4 .portal-tab,
+.portal-tabs-3 .portal-tab {
+  font-size: 0.82rem;
+  padding: 8px 8px;
+  gap: 5px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .portal-tabs-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portal-tabs-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Prominent Back-to-Countdown Navigation Button */
+.btn-back-countdown {
+  background: var(--bg-surface);
+  color: var(--brand);
+  border: 1.5px solid var(--brand-ring);
+  box-shadow: var(--shadow-xs);
+  font-weight: 700;
+}
+
+.btn-back-countdown:hover:not(:disabled) {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.quick-nav-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.panel-actions-row {
+  margin-top: 16px;
+}
+
+/* Empty Expired Warranties Status Card */
+.empty-status-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+  border: 1px solid rgba(5, 150, 105, 0.22);
+  color: var(--emerald);
+  font-size: 0.9rem;
+}
+
+.empty-status-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.order-dates-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Loyalty Dashboard Hero & KPI Cards */
+.card-loyalty-hero {
+  border-top-color: #CA8A04;
+  background: linear-gradient(180deg, rgba(202, 138, 4, 0.05) 0%, var(--bg-surface) 44%);
+}
+
+[data-theme="dark"] .card-loyalty-hero {
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.07) 0%, var(--bg-surface) 48%);
+}
+
+.loyalty-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .loyalty-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.loyalty-kpi-box {
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loyalty-kpi-box.is-primary-kpi {
+  background: linear-gradient(135deg, rgba(202, 138, 4, 0.10), rgba(122, 28, 51, 0.05));
+  border-color: rgba(202, 138, 4, 0.28);
+}
+
+.loyalty-kpi-box.is-reserved-active {
+  background: var(--amber-soft);
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+.kpi-mini-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpi-reserved-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--amber);
+  line-height: 1.25;
+}
+
+.kpi-mini-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dual-currency-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.tier-progress-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.tier-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tier-progress-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.loyalty-hero-cta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Interactive Discount Claim Form */
+.redeem-claim-card {
+  border-top: 3px solid var(--emerald);
+}
+
+.redeem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.redeem-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.redeem-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.redeem-num-input {
+  width: 148px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.redeem-num-input:focus {
+  outline: none;
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+}
+
+.redeem-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.redeem-slider {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+.redeem-slider-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.redeem-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.redeem-preset-btn.is-active {
+  background: var(--brand);
+  color: #FFFFFF;
+  border-color: var(--brand);
+}
+
+.redeem-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+}
+
+.redeem-preview-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.redeem-preview-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.redeem-note-box {
+  font-size: 0.83rem;
+}
+
+/* Polished WhatsApp + Hourglass Confirmation Banner */
+.wa-confirm-banner {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.12), rgba(5, 150, 105, 0.06));
+  border: 1.5px solid rgba(37, 211, 102, 0.45);
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.14);
+}
+
+.wa-confirm-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.wa-brand-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+}
+
+.wa-brand-svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+.wa-confirm-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.wa-confirm-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.wa-confirm-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.wa-confirm-meta {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+/* Redemption Requests History Cards */
+.redemption-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.redemption-row.is-pending {
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+.redemption-row.is-approved {
+  border-color: rgba(5, 150, 105, 0.34);
+}
+
+.redemption-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.redemption-pts-main {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.redemption-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.redemption-coupon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.redemption-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Dedicated Full Loyalty Guide Cards */
+.guide-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-icon-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.guide-card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.guide-card-body {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.guide-tiers-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.guide-tier-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-tier-card.is-current-tier {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+.guide-steps-list {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.guide-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
