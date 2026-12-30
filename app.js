@@ -268,23 +268,23 @@
         }
       },
       // Upgrade Pack 4: Smart Warranty Claims
-      claimCtaBtn: 'طلب تعويض / الإبلاغ عن مشكلة',
+      claimCtaBtn: 'الإبلاغ عن مشكلة',
       claimModalTitles: {
-        followers_boost: 'نموذج تعويض المتابعين والخدمات',
-        gaming_account: 'نموذج بلاغ حسابات الألعاب',
-        account_standard: 'نموذج بلاغ ضمان الحساب'
+        followers_boost: 'الإبلاغ عن مشكلة — المتابعين والخدمات',
+        gaming_account: 'الإبلاغ عن مشكلة — حسابات الألعاب',
+        account_standard: 'الإبلاغ عن مشكلة — ضمان الحساب'
       },
       claimOrderInfo: (title, ref) => `الطلب: ${title} — #${ref}`,
       claimNeedSecureWarn: 'يرجى إكمال خطوات تأمين الحساب الأربع والضغط على «تأكيد تأمين الحساب» أولاً قبل فتح تذكرة ضمان.',
-      claimUsernameLabel: 'اسم المستخدم (اليوزر) المطلوب تعويضه *',
+      claimUsernameLabel: 'اسم المستخدم (اليوزر) *',
       claimCurrentCountLabel: 'العدد الحالي (اختياري)',
       claimCategoryLabel: 'نوع المشكلة *',
       claimFollowersCatLabel: 'تصنيف المشكلة *',
       claimPublicConfirmLabel: 'أؤكد أن الحساب عام (Public) ولم يتم تغيير اسم المستخدم خلال فترة الضمان',
       claimDescLabel: 'تفاصيل إضافية *',
       claimDescPlaceholder: 'اشرح المشكلة بوضوح (مثال: عدد النقص، رسالة الخطأ، أو وقت حدوث المشكلة)...',
-      claimSubmitBtn: 'إرسال طلب الضمان',
-      claimSubmitBoostBtn: 'إرسال طلب التعويض',
+      claimSubmitBtn: 'إرسال البلاغ',
+      claimSubmitBoostBtn: 'إرسال البلاغ',
       claimSubmitting: 'جاري الإرسال...',
       claimCancelBtn: 'إلغاء',
       claimCloseBtn: 'إغلاق',
@@ -295,13 +295,13 @@
       claimStatusLabels: {
         open: 'قيد المراجعة',
         sent_to_supplier: 'تم الرفع للمورد',
-        resolved: 'تم التعويض',
+        resolved: 'تم الحل',
         rejected: 'مرفوض'
       },
       claimTimelineSteps: {
-        received: '1. تم استلام طلب التعويض',
+        received: '1. تم استلام البلاغ',
         supplier: '2. تم الرفع للمورد وجارٍ المعالجة',
-        resolved: '3. تم التعويض / إغلاق التذكرة',
+        resolved: '3. تم الحل / إغلاق التذكرة',
         rejected: 'تم إغلاق التذكرة (مرفوض)'
       }
     },
@@ -533,14 +533,14 @@
         }
       },
       // Upgrade Pack 4: Smart Warranty Claims
-      claimCtaBtn: 'Request Refill / Report an Issue',
+      claimCtaBtn: 'Report an Issue',
       claimModalTitles: {
-        followers_boost: 'Followers & Services Refill Request',
-        gaming_account: 'Gaming Account Warranty Report',
-        account_standard: 'Account Warranty Claim Form'
+        followers_boost: 'Report an Issue — Followers & Services',
+        gaming_account: 'Report an Issue — Gaming Account',
+        account_standard: 'Report an Issue — Account Warranty'
       },
       claimOrderInfo: (title, ref) => `Order: ${title} — #${ref}`,
-      claimNeedSecureWarn: 'Please complete all 4 account security steps and confirm securing first before opening a warranty claim.',
+      claimNeedSecureWarn: 'Please complete all 4 account security steps and confirm securing first before opening a warranty ticket.',
       claimUsernameLabel: 'Target Account Username *',
       claimCurrentCountLabel: 'Current Count (Optional)',
       claimCategoryLabel: 'Issue Category *',
@@ -548,23 +548,23 @@
       claimPublicConfirmLabel: 'I confirm the account is Public and the username has not been changed during the warranty period',
       claimDescLabel: 'Additional Details *',
       claimDescPlaceholder: 'Describe the issue clearly (drop amount, error message, or timing)...',
-      claimSubmitBtn: 'Submit Warranty Claim',
-      claimSubmitBoostBtn: 'Submit Refill Request',
+      claimSubmitBtn: 'Submit Report',
+      claimSubmitBoostBtn: 'Submit Report',
       claimSubmitting: 'Submitting...',
       claimCancelBtn: 'Cancel',
       claimCloseBtn: 'Close',
-      claimSuccessToast: 'Your warranty claim has been submitted! Our support team will follow up shortly.',
-      claimTimelineTitle: 'Live Claim Status',
+      claimSuccessToast: 'Your issue report has been submitted! Our support team will follow up shortly.',
+      claimTimelineTitle: 'Live Ticket Status',
       claimResolutionLabel: 'Support Team Note:',
-      claimPastHistoryTitle: 'Previous Claims on This Order',
+      claimPastHistoryTitle: 'Previous Tickets on This Order',
       claimStatusLabels: {
         open: 'Under Review',
         sent_to_supplier: 'Sent to Supplier',
-        resolved: 'Resolved / Compensated',
+        resolved: 'Resolved',
         rejected: 'Rejected'
       },
       claimTimelineSteps: {
-        received: '1. Claim Received',
+        received: '1. Report Received',
         supplier: '2. Escalated to Supplier — In Progress',
         resolved: '3. Resolved / Ticket Closed',
         rejected: 'Ticket Closed (Rejected)'
@@ -574,7 +574,7 @@
 
   const CLAIM_CATEGORIES_BY_TYPE = {
     followers_boost: [
-      'نقص متابعين / تعويض',
+      'نقص متابعين / مشكلة في الخدمة',
       'توقف الخدمة / لم تكتمل',
       'أخرى'
     ],
@@ -586,8 +586,8 @@
     ],
     account_standard: [
       'مشكلة تسجيل دخول',
-      'استرجاع الحساب',
       'مشكلة إيميل / ربط',
+      'خلل فني في الحساب',
       'أخرى'
     ]
   };
