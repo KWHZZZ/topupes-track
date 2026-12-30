@@ -512,6 +512,8 @@
     loadingMoreLedger: false,
     clockOffset: 0,
     busy: false,
+    checklistInFlight: 0,
+    checklistChain: Promise.resolve(),
     redeemBusy: false,
     lastRedemption: null,
     selectedPointsOrder: 100,
@@ -1403,23 +1405,39 @@
   // ================= PRINTABLE CERTIFICATE MODAL =================
   function openPrintableCertificate(orderObj) {
     const dict = t();
+    const wType = orderObj.warranty_type || 'account_standard';
+    const requiresSecuring = orderObj.requires_securing !== false && wType === 'account_standard';
+    const wDays = Number(orderObj.warranty_days || Math.max(1, Math.round((orderObj.warranty_hours || 72) / 24)));
+
     $('certPrintBtn').textContent = dict.certPrintAction;
     $('certCloseBtn').textContent = dict.certCloseAction;
-    $('certTitleText').textContent = dict.certTitle;
+    $('certTitleText').textContent = !requiresSecuring && orderObj.warranty_title ? orderObj.warranty_title : dict.certTitle;
     $('certVerifiedBadge').textContent = dict.certVerified;
     $('certHashLabel').textContent = dict.certHashLabel;
 
     const info = $('certInfoGrid');
     info.textContent = '';
     const confirmedTs = orderObj.secured_at || orderObj.confirmed_at;
-    const fields = [
-      [dict.certFields.orderRef, '#' + orderObj.order_ref],
-      [dict.certFields.product, orderObj.product_name || orderObj.service_title],
-      [dict.certFields.amount, Number(orderObj.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit],
-      [dict.certFields.delivered, formatDateSec(orderObj.delivered_at)],
-      [dict.certFields.confirmed, formatDateSec(confirmedTs)],
-      [dict.certFields.earlyBird, orderObj.early_bird_awarded ? '+15 ' + dict.ptsUnit : '—']
-    ];
+    const fields = requiresSecuring
+      ? [
+          [dict.certFields.orderRef, '#' + orderObj.order_ref],
+          [dict.certFields.product, orderObj.product_name || orderObj.service_title],
+          [dict.certFields.amount, Number(orderObj.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit],
+          [dict.certFields.delivered, formatDateSec(orderObj.delivered_at)],
+          [dict.certFields.confirmed, formatDateSec(confirmedTs)],
+          [dict.certFields.earlyBird, orderObj.early_bird_awarded ? '+15 ' + dict.ptsUnit : '—']
+        ]
+      : [
+          [dict.certFields.orderRef, '#' + orderObj.order_ref],
+          [dict.certFields.product, orderObj.product_name || orderObj.service_title],
+          [dict.certFields.amount, Number(orderObj.amount_qar || 0).toFixed(2) + ' ' + dict.qarUnit],
+          [dict.warrantyTypes[wType] || dict.warrantyTypes.account_standard, dict.warrantyDurationDays(wDays)],
+          [dict.certFields.delivered, formatDateSec(orderObj.delivered_at)],
+          [
+            state.lang === 'ar' ? 'انتهاء الضمان' : 'Warranty Expires',
+            formatDateSec(orderObj.warranty_expires_at || orderObj.expires_at)
+          ]
+        ];
 
     for (const pair of fields) {
       const box = document.createElement('div');
@@ -1434,21 +1452,29 @@
 
     const stepsContainer = $('certChecklistRows');
     stepsContainer.textContent = '';
-    const stepLabels = dict.stepsByType[orderObj.service_type] || dict.stepsByType.default;
-    const chk = orderObj.checklist || {};
-    for (const k of CHECKLIST_KEYS) {
-      const row = document.createElement('div');
-      row.className = 'cert-check-row';
-      const left = document.createElement('span');
-      left.textContent = '✓ ' + stepLabels[k];
-      const right = document.createElement('span');
-      right.className = 'badge badge-emerald';
-      right.textContent = chk[k] !== false ? dict.stepDone : dict.stepPending;
-      row.append(left, right);
-      stepsContainer.appendChild(row);
+    stepsContainer.classList.toggle('hidden', !requiresSecuring);
+    if (requiresSecuring) {
+      const stepLabels = dict.stepsByType[orderObj.service_type] || dict.stepsByType.default;
+      const chk = orderObj.checklist || {};
+      for (const k of CHECKLIST_KEYS) {
+        const isDone = Boolean(chk[k]);
+        const row = document.createElement('div');
+        row.className = 'cert-check-row';
+        const left = document.createElement('span');
+        left.textContent = (isDone ? '✓ ' : '○ ') + stepLabels[k];
+        const right = document.createElement('span');
+        right.className = 'badge ' + (isDone ? 'badge-emerald' : 'badge-amber');
+        right.textContent = isDone ? dict.stepDone : dict.stepPending;
+        row.append(left, right);
+        stepsContainer.appendChild(row);
+      }
     }
 
-    $('certHashValue').textContent = orderObj.verification_hash || '—';
+    $('certHashValue').textContent =
+      orderObj.verification_hash ||
+      (!requiresSecuring
+        ? (state.lang === 'ar' ? 'شهادة ضمان مفعلة تلقائياً من وقت التسليم' : 'Auto-active warranty certificate from delivery')
+        : '—');
     $('certOverlay').classList.remove('hidden');
   }
 
@@ -1883,7 +1909,7 @@
 
       $('noticeBox').classList.toggle('hidden', isSecured || isDisputed);
       $('confirmBtn').classList.toggle('hidden', isSecured);
-      $('confirmBtn').disabled = locked || doneCount < 4 || state.busy;
+      $('confirmBtn').disabled = locked || doneCount < 4 || state.busy || state.checklistInFlight > 0;
       $('confirmBtnText').textContent = state.busy ? dict.confirming : dict.confirmBtn;
     }
 
@@ -1912,42 +1938,55 @@
     switchPortalSection(state.activeSection);
   }
 
-  async function toggleChecklistItem(key, nextValue) {
+  function toggleChecklistItem(key, nextValue) {
     if (!state.order || state.busy) return;
-    const prev = state.order.checklist[key];
+    const prev = Boolean(state.order.checklist[key]);
     state.order.checklist[key] = nextValue;
+    state.checklistInFlight += 1;
     renderOrder();
 
     const pill = $('checklistSaving');
     pill.textContent = t().saving;
     pill.classList.remove('hidden');
 
-    try {
-      const res = await fetch(
-        API_BASE + '/api/public/order/checklist?t=' + encodeURIComponent(state.token),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [key]: nextValue })
+    state.checklistChain = state.checklistChain
+      .catch(() => {})
+      .then(async () => {
+        try {
+          const res = await fetch(
+            API_BASE + '/api/public/order/checklist?t=' + encodeURIComponent(state.token),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ [key]: nextValue })
+            }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || t().netErr);
+          }
+          if (data.server_now) {
+            state.clockOffset = data.server_now - Math.floor(Date.now() / 1000);
+          }
+          state.checklistInFlight = Math.max(0, state.checklistInFlight - 1);
+          if (state.checklistInFlight === 0) {
+            state.order.checklist = data.checklist || state.order.checklist;
+            pill.textContent = t().saved;
+            setTimeout(() => {
+              if (state.checklistInFlight === 0) pill.classList.add('hidden');
+            }, 1000);
+          }
+          renderOrder();
+        } catch (err) {
+          state.checklistInFlight = Math.max(0, state.checklistInFlight - 1);
+          state.order.checklist[key] = prev;
+          if (state.checklistInFlight === 0) {
+            pill.classList.add('hidden');
+          }
+          renderOrder();
+          showToast(err.message);
         }
-      );
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || t().netErr);
-      }
-      state.order.checklist = data.checklist || state.order.checklist;
-      if (data.server_now) {
-        state.clockOffset = data.server_now - Math.floor(Date.now() / 1000);
-      }
-      pill.textContent = t().saved;
-      setTimeout(() => pill.classList.add('hidden'), 1000);
-      renderOrder();
-    } catch (err) {
-      state.order.checklist[key] = prev;
-      pill.classList.add('hidden');
-      renderOrder();
-      showToast(err.message);
-    }
+      });
   }
 
   async function confirmSecured() {
