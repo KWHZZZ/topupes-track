@@ -338,7 +338,45 @@
       reviewStatusApproved: 'معتمد ومنشور',
       reviewStatusHidden: 'تم الاستلام',
       reviewBonusAwarded: (pts) => `✓ تمت إضافة +${pts} نقطة ولاء إلى رصيدك!`,
-      reviewSuccessToast: 'شكراً لتقييمك! سيتم مراجعته وإضافة نقاط المكافأة قريباً.'
+      reviewSuccessToast: 'شكراً لتقييمك! سيتم مراجعته وإضافة نقاط المكافأة قريباً.',
+      // Upgrade Pack 9: Hub Upsell & Interactive Public Catalog
+      hubBrowseCatalogBtn: 'تصفح جميع الخدمات والأسعار',
+      hubQuickReorderTitle: 'طلباتك السابقة — تجديد وإعادة طلب سريع',
+      hubQuickReorderSub: 'جدّد طلبك السابق أو اطلب مرة أخرى بنقرة واحدة مع رصيد نقاطك تلقائياً',
+      hubViewAllOrdersBtn: 'كل الطلبات',
+      hubRelatedTitle: 'خدمات مقترحة لك',
+      hubRelatedSub: 'مختارة بعناية بناءً على طلباتك السابقة · اطلب من الموقع أو عبر واتساب مع نقاطك',
+      hubRelatedBrowseBtn: 'كل الأسعار',
+      orderFromSiteBtn: 'اطلب من الموقع',
+      orderFromSiteCompact: 'من الموقع',
+      orderViaWaBtn: 'طلب عبر واتساب',
+      relationBadges: {
+        upgrade: 'ترقية موصى بها',
+        addon: 'إضافة مكملة',
+        related: 'ذات صلة'
+      },
+      catalogHeaderBadge: 'قائمة الأسعار والطلب السريع',
+      catalogBrandPill: 'TopUpEs · قائمة الأسعار',
+      catalogHeroTitle: 'قائمة الخدمات والأسعار',
+      catalogHeroSub: 'اختر خدماتك المفضلة واطلب مباشرة من الموقع أو أضفها لسلة الطلب السريع عبر واتساب',
+      catalogSearchPlaceholder: 'ابحث عن خدمة (سناب بلس، تيك توك، قراند، نتفليكس...)',
+      catalogAllCategories: 'الكل',
+      catalogFeaturedBadge: 'الأكثر طلباً',
+      catalogAddCartBtn: '+ أضف للطلب السريع',
+      catalogInCartBtn: (qty) => `✓ في السلة (${qty})`,
+      catalogEmptyText: 'لا توجد خدمات مطابقة لبحثك حالياً.',
+      catalogCartItemsCount: (n) => `${n} خدمات`,
+      catalogCartOpenBtn: 'عرض السلة',
+      catalogCartQuickWaBtn: 'تأكيد عبر واتساب',
+      catalogCartModalTitle: 'سلة الطلب السريع',
+      catalogCartModalSub: 'عدّل الكميات أو أضف حسابك المستهدف ثم أرسل الطلب مباشرة عبر واتساب',
+      catalogCartNoteLabel: 'اسم المستخدم أو رابط الحساب المستهدف (اختياري)',
+      catalogCartNotePlaceholder: 'مثال: @username أو ملاحظة إضافية...',
+      catalogCartTotalLabel: 'الإجمالي',
+      catalogCartConfirmWaBtn: 'تأكيد الطلب عبر واتساب',
+      catalogCartClearBtn: 'إفراغ السلة',
+      catalogCartCloseBtn: 'إغلاق',
+      catalogAddedToast: 'تمت الإضافة لسلة الطلب السريع'
     },
     en: {
       loading: 'Loading your details...',
@@ -617,7 +655,45 @@
       reviewStatusApproved: 'Approved & Published',
       reviewStatusHidden: 'Received',
       reviewBonusAwarded: (pts) => `✓ +${pts} bonus loyalty points credited to your balance!`,
-      reviewSuccessToast: 'Thank you for your review!'
+      reviewSuccessToast: 'Thank you for your review!',
+      // Upgrade Pack 9: Hub Upsell & Interactive Public Catalog
+      hubBrowseCatalogBtn: 'Browse All Services & Prices',
+      hubQuickReorderTitle: 'Your Recent Orders — Quick Renewal',
+      hubQuickReorderSub: 'Renew or reorder in one tap with your live loyalty balance attached',
+      hubViewAllOrdersBtn: 'All Orders',
+      hubRelatedTitle: 'Recommended For You',
+      hubRelatedSub: 'Curated from your past orders · order on our store or via WhatsApp with your points',
+      hubRelatedBrowseBtn: 'All Prices',
+      orderFromSiteBtn: 'Order on Store',
+      orderFromSiteCompact: 'On Store',
+      orderViaWaBtn: 'Order via WhatsApp',
+      relationBadges: {
+        upgrade: 'Recommended Upgrade',
+        addon: 'Great Add-on',
+        related: 'Related'
+      },
+      catalogHeaderBadge: 'Services & Price List',
+      catalogBrandPill: 'TopUpEs · Price List',
+      catalogHeroTitle: 'Services & Price List',
+      catalogHeroSub: 'Order directly on topupes.store or build a quick WhatsApp order bundle',
+      catalogSearchPlaceholder: 'Search services (Snapchat+, TikTok, GTA, Netflix...)',
+      catalogAllCategories: 'All',
+      catalogFeaturedBadge: 'Popular',
+      catalogAddCartBtn: '+ Add to Quick Order',
+      catalogInCartBtn: (qty) => `✓ In Cart (${qty})`,
+      catalogEmptyText: 'No matching services found right now.',
+      catalogCartItemsCount: (n) => `${n} items`,
+      catalogCartOpenBtn: 'View Cart',
+      catalogCartQuickWaBtn: 'Confirm via WhatsApp',
+      catalogCartModalTitle: 'Quick Order Cart',
+      catalogCartModalSub: 'Adjust quantities or add your target username before sending via WhatsApp',
+      catalogCartNoteLabel: 'Target Username / Account Link (Optional)',
+      catalogCartNotePlaceholder: 'e.g. @username or note...',
+      catalogCartTotalLabel: 'Total',
+      catalogCartConfirmWaBtn: 'Confirm Order via WhatsApp',
+      catalogCartClearBtn: 'Clear Cart',
+      catalogCartCloseBtn: 'Close',
+      catalogAddedToast: 'Added to quick order cart'
     }
   };
 
@@ -663,7 +739,12 @@
     selectedReviewStars: 5,
     lastRedemption: null,
     selectedPointsOrder: 100,
-    selectedPointsHub: 100
+    selectedPointsHub: 100,
+    catalogData: null,
+    catalogCurrency: 'QAR',
+    catalogCategory: 'all',
+    catalogSearch: '',
+    catalogCart: {} // { [serviceId]: qty }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -941,10 +1022,87 @@
     $('loadingCard').classList.add('hidden');
     $('orderContent').classList.add('hidden');
     $('hubContent').classList.add('hidden');
+    if ($('catalogContent')) $('catalogContent').classList.add('hidden');
+    if ($('catalogCartBar')) $('catalogCartBar').classList.add('hidden');
     $('errorCard').classList.remove('hidden');
     $('errorTitle').textContent = t().invalidTitle;
     $('errorDesc').textContent = msg;
     $('orderRefBadge').textContent = 'topupes.store';
+  }
+
+  function formatCleanMoney(val) {
+    const n = Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+    return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  }
+
+  function buildProductThumbEl(svc, badgeText, badgeClass) {
+    const wrap = document.createElement('div');
+    wrap.className = 'svc-thumb';
+
+    if (badgeText) {
+      const b = document.createElement('span');
+      b.className = 'badge svc-thumb-badge ' + (badgeClass || 'badge-brand');
+      b.textContent = badgeText;
+      wrap.appendChild(b);
+    }
+
+    const renderFallback = () => {
+      const existingImg = wrap.querySelector('img');
+      if (existingImg) existingImg.remove();
+      if (wrap.querySelector('.svc-thumb-fallback')) return;
+      const fb = document.createElement('div');
+      fb.className = 'svc-thumb-fallback';
+      const mono = document.createElement('span');
+      mono.className = 'svc-thumb-monogram';
+      mono.textContent = 'TOPUP';
+      const cat = document.createElement('span');
+      cat.className = 'svc-thumb-cat';
+      cat.textContent = svc.category_label_ar || 'topupes.store';
+      fb.append(mono, cat);
+      wrap.appendChild(fb);
+    };
+
+    const imgUrl = typeof svc.image_url === 'string' && svc.image_url.startsWith('https://') ? svc.image_url : '';
+    if (imgUrl) {
+      const img = document.createElement('img');
+      img.className = 'svc-thumb-img';
+      img.src = imgUrl;
+      img.alt = svc.name_ar || 'TopUpEs';
+      img.loading = 'lazy';
+      img.addEventListener('error', renderFallback);
+      wrap.appendChild(img);
+    } else {
+      renderFallback();
+    }
+
+    return wrap;
+  }
+
+  function appendHubReorderButtons(container, item) {
+    if (!item || !item.reorder_wa_url) return;
+    const dict = t();
+    const row = document.createElement('div');
+    row.className = 'order-reorder-actions';
+
+    const waBtn = document.createElement('a');
+    waBtn.href = item.reorder_wa_url;
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.className = 'btn btn-emerald btn-sm';
+    waBtn.textContent = item.reorder_label_ar || dict.orderViaWaBtn;
+    row.appendChild(waBtn);
+
+    if (item.matched_store_url && item.matched_store_url.startsWith('https://')) {
+      const siteBtn = document.createElement('a');
+      siteBtn.href = item.matched_store_url;
+      siteBtn.target = '_blank';
+      siteBtn.rel = 'noopener noreferrer';
+      siteBtn.className = 'btn btn-secondary btn-sm';
+      siteBtn.textContent = dict.orderFromSiteCompact;
+      row.appendChild(siteBtn);
+    }
+
+    container.appendChild(row);
   }
 
   // ================= SHARED UI RENDERERS =================
@@ -1245,6 +1403,9 @@
         dates.append(dBuy, dExp);
 
         main.append(top, title, wtMeta, dates);
+        if (!isOrderMode) {
+          appendHubReorderButtons(main, item);
+        }
         card.appendChild(main);
 
         const act = document.createElement('div');
@@ -1318,6 +1479,9 @@
         dates.append(dBuy, dExp);
 
         main.append(top, title, wtMeta, dates);
+        if (!isOrderMode) {
+          appendHubReorderButtons(main, item);
+        }
         card.appendChild(main);
 
         const act = document.createElement('div');
@@ -2236,6 +2400,8 @@
     $('loadingCard').classList.add('hidden');
     $('errorCard').classList.add('hidden');
     $('hubContent').classList.add('hidden');
+    if ($('catalogContent')) $('catalogContent').classList.add('hidden');
+    if ($('catalogCartBar')) $('catalogCartBar').classList.add('hidden');
     $('orderContent').classList.remove('hidden');
 
     const wType = o.warranty_type || 'account_standard';
@@ -2498,6 +2664,8 @@
     $('errorCard').classList.add('hidden');
     $('orderContent').classList.add('hidden');
     $('hubContent').classList.remove('hidden');
+    if ($('catalogContent')) $('catalogContent').classList.add('hidden');
+    if ($('catalogCartBar')) $('catalogCartBar').classList.add('hidden');
 
     $('orderRefBadge').textContent = dict.hubHeaderBadge;
     $('hubTabLoyaltyLabel').textContent = dict.tabLoyalty;
@@ -2599,7 +2767,430 @@
     moreBtn.disabled = state.loadingMoreLedger;
     moreBtn.textContent = dict.hubLoadMore;
 
+    // Upgrade Pack 9: Browse Catalog CTA, Quick Reorder Strip & Smart Related Services
+    if ($('hubBrowseCatalogText')) $('hubBrowseCatalogText').textContent = dict.hubBrowseCatalogBtn;
+    if ($('hubRelatedBrowseText')) $('hubRelatedBrowseText').textContent = dict.hubRelatedBrowseBtn;
+
+    renderHubQuickReorderSection();
+    renderHubRelatedServices();
+
     switchHubSection(state.activeHubSection);
+  }
+
+  function renderHubQuickReorderSection() {
+    const sec = $('hubQuickReorderCard');
+    const list = $('hubQuickReorderList');
+    if (!sec || !list || !state.hub) return;
+    const dict = t();
+    const wh = state.hub.warranty_history || {};
+    const combined = [
+      ...(wh.active_warranties || []),
+      ...(wh.expired_warranties || [])
+    ].slice(0, 4);
+
+    if (!combined.length) {
+      sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+    $('hubQuickReorderTitle').textContent = dict.hubQuickReorderTitle;
+    $('hubQuickReorderSub').textContent = dict.hubQuickReorderSub;
+    $('hubViewAllOrdersText').textContent = dict.hubViewAllOrdersBtn;
+
+    list.textContent = '';
+    for (const item of combined) {
+      const card = document.createElement('div');
+      card.className = 'order-row';
+      const main = document.createElement('div');
+      main.className = 'order-row-main';
+
+      const top = document.createElement('div');
+      top.className = 'order-row-top';
+      const ref = document.createElement('span');
+      ref.className = 'order-ref-mono';
+      ref.textContent = '#' + item.order_ref;
+      const amtBadge = document.createElement('span');
+      amtBadge.className = 'badge badge-silver tabular-nums';
+      amtBadge.textContent = formatCleanMoney(item.amount_qar || 0) + ' ' + dict.qarUnit;
+      top.append(ref, amtBadge);
+
+      const title = document.createElement('div');
+      title.className = 'order-row-title';
+      title.textContent = item.product_name || item.service_title || '';
+
+      main.append(top, title);
+      appendHubReorderButtons(main, item);
+      card.appendChild(main);
+      list.appendChild(card);
+    }
+  }
+
+  function renderHubRelatedServices() {
+    const sec = $('hubRelatedServicesSection');
+    const grid = $('hubRelatedServicesGrid');
+    if (!sec || !grid || !state.hub) return;
+    const dict = t();
+    const items = Array.isArray(state.hub.related_services) ? state.hub.related_services : [];
+    if (!items.length) {
+      sec.classList.add('hidden');
+      return;
+    }
+
+    sec.classList.remove('hidden');
+    $('hubRelatedServicesTitle').textContent = dict.hubRelatedTitle;
+    $('hubRelatedServicesSub').textContent = dict.hubRelatedSub;
+    grid.textContent = '';
+
+    for (const svc of items) {
+      const card = document.createElement('article');
+      card.className = 'svc-card';
+
+      const relType = svc.relation_type || 'related';
+      const relLabel = (dict.relationBadges && dict.relationBadges[relType]) || dict.relationBadges.related;
+      const relBadgeClass =
+        relType === 'upgrade' ? 'badge-gold' : relType === 'addon' ? 'badge-emerald' : 'badge-brand';
+
+      const thumb = buildProductThumbEl(svc, relLabel, relBadgeClass);
+      const body = document.createElement('div');
+      body.className = 'svc-body';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'svc-meta-row';
+      const delPill = document.createElement('span');
+      delPill.className = 'badge badge-silver';
+      delPill.textContent = svc.delivery_time_ar || 'تسليم سريع';
+      metaRow.appendChild(delPill);
+
+      const title = document.createElement('h3');
+      title.className = 'svc-title';
+      title.textContent = svc.name_ar || '';
+
+      const priceRow = document.createElement('div');
+      priceRow.className = 'svc-price-row tabular-nums';
+      const pMain = document.createElement('span');
+      pMain.className = 'svc-price-main';
+      pMain.textContent = formatCleanMoney(svc.price_qar) + ' ' + dict.qarUnit;
+      const pSub = document.createElement('span');
+      pSub.className = 'svc-price-sub';
+      pSub.textContent = '(' + formatCleanMoney(svc.price_sar) + ' ' + dict.sarUnit + ')';
+      priceRow.append(pMain, pSub);
+
+      const actions = document.createElement('div');
+      actions.className = 'svc-actions';
+
+      const siteLink = document.createElement('a');
+      siteLink.href = svc.store_url && svc.store_url.startsWith('https://') ? svc.store_url : 'https://topupes.store';
+      siteLink.target = '_blank';
+      siteLink.rel = 'noopener noreferrer';
+      siteLink.className = 'btn btn-secondary btn-sm';
+      siteLink.textContent = dict.orderFromSiteBtn;
+
+      const waLink = document.createElement('a');
+      waLink.href = svc.wa_order_url || buildSupportWaUrl(svc.name_ar || '');
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      waLink.className = 'btn btn-emerald btn-sm';
+      waLink.textContent = dict.orderViaWaBtn;
+
+      actions.append(siteLink, waLink);
+      body.append(metaRow, title);
+      if (svc.short_desc_ar) {
+        const desc = document.createElement('p');
+        desc.className = 'svc-desc';
+        desc.textContent = svc.short_desc_ar;
+        body.appendChild(desc);
+      }
+      body.append(priceRow, actions);
+      card.append(thumb, body);
+      grid.appendChild(card);
+    }
+  }
+
+  // ================= MODE 3: INTERACTIVE PUBLIC CATALOG (?catalog=1) =================
+  function getCatalogCartEntries() {
+    const services = (state.catalogData && state.catalogData.services) || [];
+    const byId = new Map(services.map((s) => [String(s.id), s]));
+    const entries = [];
+    for (const [idStr, qty] of Object.entries(state.catalogCart || {})) {
+      const q = Number(qty || 0);
+      if (q <= 0) continue;
+      const svc = byId.get(idStr);
+      if (!svc) continue;
+      entries.push({ service: svc, qty: q });
+    }
+    return entries;
+  }
+
+  function buildCatalogCartWaUrl() {
+    const entries = getCatalogCartEntries();
+    const waDigits = (state.catalogData && state.catalogData.store_whatsapp) || SUPPORT_WA_NUMBER;
+    const rate = Number((state.catalogData && state.catalogData.exchange_rate) || 1.03);
+    const note = ($('catalogCartNoteInput') && $('catalogCartNoteInput').value.trim()) || '';
+
+    let totalQar = 0;
+    const lines = [
+      'أهلاً فريق توب اب (TopUpEs)',
+      'أرغب بتأكيد الطلب السريع التالي:'
+    ];
+    for (const entry of entries) {
+      const subQar = Math.round((Number(entry.service.price_qar || 0) * entry.qty + Number.EPSILON) * 100) / 100;
+      totalQar += subQar;
+      lines.push('• ' + entry.service.name_ar + ' × ' + entry.qty + ' (' + formatCleanMoney(subQar) + ' ر.ق)');
+    }
+    totalQar = Math.round((totalQar + Number.EPSILON) * 100) / 100;
+    const totalSar = Math.round((totalQar * rate + Number.EPSILON) * 100) / 100;
+    lines.push('');
+    lines.push('الإجمالي: ' + formatCleanMoney(totalQar) + ' ر.ق (' + formatCleanMoney(totalSar) + ' ر.س)');
+    if (note) {
+      lines.push('• الحساب / الملاحظة: ' + note);
+    }
+    lines.push('', 'بانتظار تأكيدكم وبيانات الدفع، شكراً لكم 🤍');
+    return 'https://wa.me/' + encodeURIComponent(waDigits) + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function renderCatalogCartUI() {
+    const dict = t();
+    const entries = getCatalogCartEntries();
+    const totalQty = entries.reduce((sum, e) => sum + e.qty, 0);
+    const rate = Number((state.catalogData && state.catalogData.exchange_rate) || 1.03);
+    const totalQar = Math.round((entries.reduce((sum, e) => sum + Number(e.service.price_qar || 0) * e.qty, 0) + Number.EPSILON) * 100) / 100;
+    const totalSar = Math.round((totalQar * rate + Number.EPSILON) * 100) / 100;
+
+    const bar = $('catalogCartBar');
+    if (bar) {
+      bar.classList.toggle('hidden', state.mode !== 'catalog' || totalQty === 0);
+    }
+    if (totalQty > 0) {
+      const waUrl = buildCatalogCartWaUrl();
+      $('catalogCartBarCount').textContent = dict.catalogCartItemsCount(totalQty);
+      $('catalogCartBarTotal').textContent =
+        formatCleanMoney(totalQar) + ' ' + dict.qarUnit + ' · ' + formatCleanMoney(totalSar) + ' ' + dict.sarUnit;
+      $('catalogCartOpenBtnText').textContent = dict.catalogCartOpenBtn;
+      $('catalogCartQuickWaText').textContent = dict.catalogCartQuickWaBtn;
+      $('catalogCartQuickWaBtn').setAttribute('href', waUrl);
+
+      $('catalogCartModalTitle').textContent = dict.catalogCartModalTitle;
+      $('catalogCartModalSub').textContent = dict.catalogCartModalSub;
+      $('catalogCartCloseBtn').textContent = dict.catalogCartCloseBtn;
+      $('catalogCartNoteLabel').textContent = dict.catalogCartNoteLabel;
+      $('catalogCartNoteInput').placeholder = dict.catalogCartNotePlaceholder;
+      $('catalogCartTotalLabel').textContent = dict.catalogCartTotalLabel;
+      $('catalogCartTotalQar').textContent = formatCleanMoney(totalQar) + ' ' + dict.qarUnit;
+      $('catalogCartTotalSar').textContent = formatCleanMoney(totalSar) + ' ' + dict.sarUnit;
+      $('catalogCartConfirmWaText').textContent = dict.catalogCartConfirmWaBtn;
+      $('catalogCartConfirmWaBtn').setAttribute('href', waUrl);
+      $('catalogCartClearBtn').textContent = dict.catalogCartClearBtn;
+
+      const list = $('catalogCartItemsList');
+      list.textContent = '';
+      for (const entry of entries) {
+        const row = document.createElement('div');
+        row.className = 'cart-item-row';
+
+        const info = document.createElement('div');
+        info.className = 'cart-item-info';
+        const nm = document.createElement('span');
+        nm.className = 'cart-item-name';
+        nm.textContent = entry.service.name_ar;
+        const pr = document.createElement('span');
+        pr.className = 'cart-item-price tabular-nums';
+        const subQar = Number(entry.service.price_qar || 0) * entry.qty;
+        const subSar = subQar * rate;
+        pr.textContent =
+          formatCleanMoney(subQar) + ' ' + dict.qarUnit + ' (' + formatCleanMoney(subSar) + ' ' + dict.sarUnit + ')';
+        info.append(nm, pr);
+
+        const ctrls = document.createElement('div');
+        ctrls.className = 'cart-qty-controls';
+        const minusBtn = document.createElement('button');
+        minusBtn.type = 'button';
+        minusBtn.className = 'cart-qty-btn';
+        minusBtn.textContent = '−';
+        minusBtn.setAttribute('aria-label', 'Decrease quantity');
+        minusBtn.addEventListener('click', () => updateCatalogCartQty(entry.service.id, -1));
+
+        const qtyVal = document.createElement('span');
+        qtyVal.className = 'cart-qty-val tabular-nums';
+        qtyVal.textContent = String(entry.qty);
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'cart-qty-btn';
+        plusBtn.textContent = '+';
+        plusBtn.setAttribute('aria-label', 'Increase quantity');
+        plusBtn.addEventListener('click', () => updateCatalogCartQty(entry.service.id, 1));
+
+        ctrls.append(minusBtn, qtyVal, plusBtn);
+        row.append(info, ctrls);
+        list.appendChild(row);
+      }
+    } else if ($('catalogCartOverlay')) {
+      $('catalogCartOverlay').classList.add('hidden');
+    }
+  }
+
+  function updateCatalogCartQty(serviceId, delta) {
+    const key = String(serviceId);
+    const cur = Number(state.catalogCart[key] || 0);
+    const next = cur + delta;
+    if (next <= 0) {
+      delete state.catalogCart[key];
+    } else {
+      state.catalogCart[key] = Math.min(50, next);
+    }
+    renderCatalogGrid();
+    renderCatalogCartUI();
+  }
+
+  function renderCatalogGrid() {
+    const dict = t();
+    const grid = $('catalogServicesGrid');
+    const emptyEl = $('catalogEmptyState');
+    if (!grid || !state.catalogData) return;
+
+    const all = state.catalogData.services || [];
+    const q = String(state.catalogSearch || '').trim().toLowerCase();
+    const cat = state.catalogCategory || 'all';
+
+    const filtered = all.filter((s) => {
+      if (cat !== 'all' && s.category !== cat) return false;
+      if (q) {
+        const hay = ((s.name_ar || '') + ' ' + (s.short_desc_ar || '') + ' ' + (s.category_label_ar || '')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    grid.textContent = '';
+    if (!filtered.length) {
+      emptyEl.classList.remove('hidden');
+      $('catalogEmptyText').textContent = dict.catalogEmptyText;
+      return;
+    }
+    emptyEl.classList.add('hidden');
+
+    for (const svc of filtered) {
+      const qtyInCart = Number(state.catalogCart[String(svc.id)] || 0);
+      const card = document.createElement('article');
+      card.className = 'svc-card' + (qtyInCart > 0 ? ' is-in-cart' : '');
+
+      const thumb = buildProductThumbEl(
+        svc,
+        svc.is_featured ? dict.catalogFeaturedBadge : '',
+        svc.is_featured ? 'badge-gold' : ''
+      );
+
+      const body = document.createElement('div');
+      body.className = 'svc-body';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'svc-meta-row';
+      const catBadge = document.createElement('span');
+      catBadge.className = 'badge badge-brand';
+      catBadge.textContent = svc.category_label_ar || svc.category;
+      const delPill = document.createElement('span');
+      delPill.className = 'badge badge-silver';
+      delPill.textContent = svc.delivery_time_ar || 'تسليم سريع';
+      metaRow.append(catBadge, delPill);
+
+      const title = document.createElement('h3');
+      title.className = 'svc-title';
+      title.textContent = svc.name_ar || '';
+
+      body.append(metaRow, title);
+      if (svc.short_desc_ar) {
+        const desc = document.createElement('p');
+        desc.className = 'svc-desc';
+        desc.textContent = svc.short_desc_ar;
+        body.appendChild(desc);
+      }
+
+      const priceRow = document.createElement('div');
+      priceRow.className = 'svc-price-row tabular-nums';
+      const pMain = document.createElement('span');
+      pMain.className = 'svc-price-main';
+      const pSub = document.createElement('span');
+      pSub.className = 'svc-price-sub';
+      if (state.catalogCurrency === 'SAR') {
+        pMain.textContent = formatCleanMoney(svc.price_sar) + ' ' + dict.sarUnit;
+        pSub.textContent = '(' + formatCleanMoney(svc.price_qar) + ' ' + dict.qarUnit + ')';
+      } else {
+        pMain.textContent = formatCleanMoney(svc.price_qar) + ' ' + dict.qarUnit;
+        pSub.textContent = '(' + formatCleanMoney(svc.price_sar) + ' ' + dict.sarUnit + ')';
+      }
+      priceRow.append(pMain, pSub);
+
+      const actions = document.createElement('div');
+      actions.className = 'svc-actions';
+
+      const siteBtn = document.createElement('a');
+      siteBtn.href = svc.store_url && svc.store_url.startsWith('https://') ? svc.store_url : 'https://topupes.store';
+      siteBtn.target = '_blank';
+      siteBtn.rel = 'noopener noreferrer';
+      siteBtn.className = 'btn btn-secondary btn-sm';
+      siteBtn.textContent = dict.orderFromSiteBtn;
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn btn-sm ' + (qtyInCart > 0 ? 'btn-emerald' : 'btn-primary');
+      addBtn.textContent = qtyInCart > 0 ? dict.catalogInCartBtn(qtyInCart) : dict.catalogAddCartBtn;
+      addBtn.addEventListener('click', () => {
+        if (qtyInCart > 0) {
+          updateCatalogCartQty(svc.id, -qtyInCart);
+        } else {
+          updateCatalogCartQty(svc.id, 1);
+          showToast(dict.catalogAddedToast);
+        }
+      });
+
+      actions.append(siteBtn, addBtn);
+      body.append(priceRow, actions);
+      card.append(thumb, body);
+      grid.appendChild(card);
+    }
+  }
+
+  function renderCatalog() {
+    if (!state.catalogData) return;
+    applyDirection();
+    const dict = t();
+    $('loadingCard').classList.add('hidden');
+    $('errorCard').classList.add('hidden');
+    $('orderContent').classList.add('hidden');
+    $('hubContent').classList.add('hidden');
+    $('catalogContent').classList.remove('hidden');
+
+    $('orderRefBadge').textContent = dict.catalogHeaderBadge;
+    $('catalogBrandPill').textContent = dict.catalogBrandPill;
+    $('catalogHeroTitle').textContent = dict.catalogHeroTitle;
+    $('catalogHeroSub').textContent = dict.catalogHeroSub;
+    $('catalogSearchInput').placeholder = dict.catalogSearchPlaceholder;
+
+    $('catCurrQarBtn').classList.toggle('active', state.catalogCurrency === 'QAR');
+    $('catCurrSarBtn').classList.toggle('active', state.catalogCurrency === 'SAR');
+
+    const pillsWrap = $('catalogCategoryPills');
+    pillsWrap.textContent = '';
+
+    const makePill = (key, label) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'catalog-pill' + (state.catalogCategory === key ? ' active' : '');
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        state.catalogCategory = key;
+        renderCatalog();
+      });
+      return btn;
+    };
+
+    pillsWrap.appendChild(makePill('all', dict.catalogAllCategories));
+    for (const cat of state.catalogData.categories || []) {
+      pillsWrap.appendChild(makePill(cat.key, cat.label_ar + ' (' + cat.count + ')'));
+    }
+
+    renderCatalogGrid();
+    renderCatalogCartUI();
   }
 
   function tickHubTimers() {
@@ -2645,8 +3236,29 @@
     const params = new URLSearchParams(window.location.search);
     const hubToken = (params.get('c') || '').trim();
     const orderToken = (params.get('t') || '').trim();
+    const catalogFlag = (params.get('catalog') || '').trim();
 
     applyDirection();
+
+    if (!hubToken && !orderToken && catalogFlag === '1') {
+      state.mode = 'catalog';
+      $('loadingText').textContent = t().loading;
+      try {
+        const res = await fetch(API_BASE + '/api/public/catalog', {
+          headers: portalHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.error || t().netErr);
+          return;
+        }
+        state.catalogData = data;
+        renderCatalog();
+      } catch {
+        showError(t().netErr);
+      }
+      return;
+    }
 
     if (hubToken) {
       state.mode = 'hub';
@@ -2722,7 +3334,8 @@
 
   $('langArBtn').addEventListener('click', () => {
     state.lang = 'ar';
-    if (state.mode === 'hub' && state.hub) renderHub();
+    if (state.mode === 'catalog' && state.catalogData) renderCatalog();
+    else if (state.mode === 'hub' && state.hub) renderHub();
     else if (state.order) renderOrder();
     else {
       applyDirection();
@@ -2732,7 +3345,8 @@
 
   $('langEnBtn').addEventListener('click', () => {
     state.lang = 'en';
-    if (state.mode === 'hub' && state.hub) renderHub();
+    if (state.mode === 'catalog' && state.catalogData) renderCatalog();
+    else if (state.mode === 'hub' && state.hub) renderHub();
     else if (state.order) renderOrder();
     else {
       applyDirection();
@@ -2981,6 +3595,60 @@
   const reviewForm = $('reviewForm');
   if (reviewForm) {
     reviewForm.addEventListener('submit', submitVerifiedReview);
+  }
+
+  // Upgrade Pack 9: Hub Quick Reorder & Interactive Public Catalog Wiring
+  if ($('hubViewAllOrdersBtn')) {
+    $('hubViewAllOrdersBtn').addEventListener('click', () => switchHubSection('history'));
+  }
+  if ($('catCurrQarBtn')) {
+    $('catCurrQarBtn').addEventListener('click', () => {
+      state.catalogCurrency = 'QAR';
+      renderCatalog();
+    });
+  }
+  if ($('catCurrSarBtn')) {
+    $('catCurrSarBtn').addEventListener('click', () => {
+      state.catalogCurrency = 'SAR';
+      renderCatalog();
+    });
+  }
+  if ($('catalogSearchInput')) {
+    $('catalogSearchInput').addEventListener('input', (e) => {
+      state.catalogSearch = e.target.value || '';
+      renderCatalogGrid();
+    });
+  }
+  if ($('catalogCartOpenBtn')) {
+    $('catalogCartOpenBtn').addEventListener('click', () => {
+      renderCatalogCartUI();
+      $('catalogCartOverlay').classList.remove('hidden');
+    });
+  }
+  if ($('catalogCartCloseBtn')) {
+    $('catalogCartCloseBtn').addEventListener('click', () => {
+      $('catalogCartOverlay').classList.add('hidden');
+    });
+  }
+  if ($('catalogCartOverlay')) {
+    $('catalogCartOverlay').addEventListener('click', (e) => {
+      if (e.target === $('catalogCartOverlay')) $('catalogCartOverlay').classList.add('hidden');
+    });
+  }
+  if ($('catalogCartNoteInput')) {
+    $('catalogCartNoteInput').addEventListener('input', () => {
+      const waUrl = buildCatalogCartWaUrl();
+      $('catalogCartQuickWaBtn').setAttribute('href', waUrl);
+      $('catalogCartConfirmWaBtn').setAttribute('href', waUrl);
+    });
+  }
+  if ($('catalogCartClearBtn')) {
+    $('catalogCartClearBtn').addEventListener('click', () => {
+      state.catalogCart = {};
+      if ($('catalogCartNoteInput')) $('catalogCartNoteInput').value = '';
+      renderCatalogGrid();
+      renderCatalogCartUI();
+    });
   }
 
   init();

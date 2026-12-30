@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.topupes.store; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://api.topupes.store; base-uri 'self'; form-action 'self'; object-src 'none';">
   <title>TOPUP · 72-Hour Warranty &amp; Loyalty Hub</title>
   <link rel="icon" type="image/webp" href="./assets/topup-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -602,6 +602,40 @@
             </div>
             <div id="hubRewardSub" class="card-caption"></div>
             <div id="hubTierProgressWrap" class="hub-tier-sub"></div>
+
+            <div class="hub-catalog-cta-row">
+              <a id="hubBrowseCatalogBtn" href="?catalog=1" class="btn btn-emerald btn-full">
+                <span id="hubBrowseCatalogText">تصفح جميع الخدمات والأسعار</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- Hub Quick Orders & Reorder Strip -->
+          <section id="hubQuickReorderCard" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2 id="hubQuickReorderTitle" class="card-title">طلباتك السابقة — تجديد وإعادة طلب سريع</h2>
+                <p id="hubQuickReorderSub" class="card-caption"></p>
+              </div>
+              <button id="hubViewAllOrdersBtn" type="button" class="btn btn-secondary btn-sm">
+                <span id="hubViewAllOrdersText">كل الطلبات</span>
+              </button>
+            </div>
+            <div id="hubQuickReorderList" class="list-stack"></div>
+          </section>
+
+          <!-- Hub Smart Related Services & Upsell Grid -->
+          <section id="hubRelatedServicesSection" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2 id="hubRelatedServicesTitle" class="card-title">خدمات مقترحة لك</h2>
+                <p id="hubRelatedServicesSub" class="card-caption"></p>
+              </div>
+              <a id="hubRelatedBrowseBtn" href="?catalog=1" class="btn btn-secondary btn-sm">
+                <span id="hubRelatedBrowseText">كل الأسعار</span>
+              </a>
+            </div>
+            <div id="hubRelatedServicesGrid" class="catalog-grid"></div>
           </section>
 
           <!-- Hub Post-Submission Confirmation Banner -->
@@ -752,7 +786,56 @@
           </section>
         </div>
       </div>
+
+      <!-- =========================================================
+           MODE 3: INTERACTIVE PUBLIC PRICE LIST & QUICK ORDER (?catalog=1)
+           ========================================================= -->
+      <div id="catalogContent" class="view-stack hidden">
+        <section class="card card-hero catalog-hero-card">
+          <div class="catalog-hero-top">
+            <div>
+              <span id="catalogBrandPill" class="badge badge-brand">TopUpEs · قائمة الأسعار</span>
+              <h1 id="catalogHeroTitle" class="card-title catalog-hero-title">قائمة الخدمات والأسعار</h1>
+              <p id="catalogHeroSub" class="card-caption"></p>
+            </div>
+            <div class="currency-switch" role="group" aria-label="Currency switcher">
+              <button id="catCurrQarBtn" type="button" class="currency-btn active" data-curr="QAR">ر.ق (QAR)</button>
+              <button id="catCurrSarBtn" type="button" class="currency-btn" data-curr="SAR">ر.س (SAR)</button>
+            </div>
+          </div>
+
+          <div class="catalog-search-wrap">
+            <input id="catalogSearchInput" type="search" class="claim-input catalog-search-input" placeholder="ابحث عن خدمة (سناب بلس، تيك توك، قراند، نتفليكس...)" autocomplete="off">
+          </div>
+
+          <div id="catalogCategoryPills" class="catalog-pills-bar" role="tablist" aria-label="تصنيفات الخدمات"></div>
+        </section>
+
+        <section id="catalogServicesGrid" class="catalog-grid catalog-grid-public" aria-live="polite"></section>
+
+        <section id="catalogEmptyState" class="card state-card hidden">
+          <p id="catalogEmptyText" class="state-desc">لا توجد خدمات مطابقة لبحثك حالياً.</p>
+        </section>
+      </div>
     </main>
+
+    <!-- Sticky Bottom Quick-Order Cart Bar (?catalog=1) -->
+    <div id="catalogCartBar" class="catalog-cart-bar no-print hidden" role="region" aria-live="polite">
+      <div class="catalog-cart-bar-inner">
+        <div class="catalog-cart-bar-info">
+          <span id="catalogCartBarCount" class="badge badge-emerald tabular-nums">0</span>
+          <div id="catalogCartBarTotal" class="catalog-cart-bar-total tabular-nums"></div>
+        </div>
+        <div class="catalog-cart-bar-actions">
+          <button id="catalogCartOpenBtn" type="button" class="btn btn-secondary btn-sm">
+            <span id="catalogCartOpenBtnText">عرض السلة</span>
+          </button>
+          <a id="catalogCartQuickWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm">
+            <span id="catalogCartQuickWaText">تأكيد عبر واتساب</span>
+          </a>
+        </div>
+      </div>
+    </div>
 
     <!-- Bottom WhatsApp Support Link -->
     <footer class="portal-footer no-print">
@@ -856,6 +939,41 @@
           <button id="claimCancelBtn" type="button" class="btn btn-secondary btn-full">إلغاء</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Quick-Order Cart Drawer Modal (?catalog=1) -->
+  <div id="catalogCartOverlay" class="cert-overlay hidden">
+    <div class="cert-dialog claim-modal-dialog catalog-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogCartModalTitle">
+      <div class="card-header">
+        <div>
+          <h2 id="catalogCartModalTitle" class="card-title">سلة الطلب السريع</h2>
+          <p id="catalogCartModalSub" class="card-caption"></p>
+        </div>
+        <button id="catalogCartCloseBtn" type="button" class="btn btn-secondary btn-sm">إغلاق</button>
+      </div>
+
+      <div id="catalogCartItemsList" class="list-stack catalog-cart-list"></div>
+
+      <div class="claim-field catalog-cart-note-field">
+        <label for="catalogCartNoteInput" id="catalogCartNoteLabel" class="claim-label">اسم المستخدم أو رابط الحساب المستهدف (اختياري)</label>
+        <input id="catalogCartNoteInput" type="text" class="claim-input" maxlength="200" placeholder="مثال: @username أو ملاحظة إضافية...">
+      </div>
+
+      <div class="catalog-cart-summary-box">
+        <div class="catalog-cart-summary-row">
+          <span id="catalogCartTotalLabel">الإجمالي</span>
+          <strong id="catalogCartTotalQar" class="tabular-nums">0 ر.ق</strong>
+        </div>
+        <div class="catalog-cart-summary-sub tabular-nums" id="catalogCartTotalSar">0.00 ر.س</div>
+      </div>
+
+      <div class="claim-form-actions">
+        <a id="catalogCartConfirmWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-full">
+          <span id="catalogCartConfirmWaText">تأكيد الطلب عبر واتساب</span>
+        </a>
+        <button id="catalogCartClearBtn" type="button" class="btn btn-secondary btn-full">إفراغ السلة</button>
+      </div>
     </div>
   </div>
 
