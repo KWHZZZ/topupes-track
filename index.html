@@ -88,6 +88,11 @@
         <div id="panelWarranty" class="view-stack">
           <!-- Countdown Ring Hero Card -->
           <section id="heroCard" class="card card-hero">
+            <div id="warrantyMetaStrip" class="warranty-meta-strip">
+              <span id="warrantyTypeBadge" class="badge badge-brand"></span>
+              <span id="warrantyDurationBadge" class="badge badge-silver tabular-nums"></span>
+            </div>
+
             <div class="card-header">
               <h1 id="heroTitle" class="card-title"></h1>
               <div id="heroPill" class="badge badge-emerald">
@@ -96,9 +101,19 @@
               </div>
             </div>
 
+            <div id="autoSecuredBanner" class="callout callout-emerald hidden">
+              <span class="callout-icon" aria-hidden="true">✓</span>
+              <p id="autoSecuredBannerText"></p>
+            </div>
+
             <div class="countdown-hero">
               <div class="countdown-info">
                 <div id="timerGrid" class="timer-grid tabular-nums" dir="ltr">
+                  <div id="timerDaysUnit" class="timer-unit hidden">
+                    <span id="tDays" class="countdown-digits">00</span>
+                    <span id="lblDays" class="timer-label">DAYS</span>
+                  </div>
+                  <span id="timerDaysColon" class="timer-colon hidden" aria-hidden="true">:</span>
                   <div class="timer-unit">
                     <span id="tHours" class="countdown-digits">00</span>
                     <span id="lblHours" class="timer-label">HOURS</span>
@@ -135,6 +150,15 @@
             </div>
           </section>
 
+          <!-- Live Editable Warranty Terms Card -->
+          <section id="warrantyTermsCard" class="card warranty-terms-card hidden">
+            <div class="card-header">
+              <h2 id="warrantyTermsTitle" class="card-title">شروط الضمان</h2>
+              <span id="warrantyTermsBadge" class="badge badge-silver"></span>
+            </div>
+            <ul id="warrantyTermsList" class="warranty-terms-list"></ul>
+          </section>
+
           <!-- Early-Bird +15 Bonus Prompt (within first 24h before confirm) -->
           <section id="earlyBirdCallout" class="callout callout-emerald hidden">
             <span class="callout-icon" aria-hidden="true">⚡</span>
@@ -147,8 +171,8 @@
             <p id="disputedText"></p>
           </section>
 
-          <!-- Security Checklist Card -->
-          <section class="card">
+          <!-- Security Checklist Card (Only shown when requires_securing === true) -->
+          <section id="securingChecklistCard" class="card">
             <div class="card-header">
               <h2 id="checklistHeading" class="card-title"></h2>
               <span id="checklistSaving" class="badge badge-brand hidden"></span>

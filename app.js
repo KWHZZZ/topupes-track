@@ -63,18 +63,40 @@
       // Warranty Countdown
       heroTitle: (h) => `مؤقت الضمان وتأمين الحساب (${h} ساعة)`,
       ringTotal: (h) => `${h} س`,
+      ringTotalDays: (d) => `${d} يوم`,
       ringSecured: 'مؤمّن',
       ringExpired: 'منتهي',
+      days: 'يوم',
       hours: 'ساعة',
       mins: 'دقيقة',
       secs: 'ثانية',
       pillActive: (h) => `الضمان نشط · متبقي ${h} ساعة`,
+      pillActiveDays: (d) => `الضمان نشط · متبقي ${d} يوم`,
       pillActiveMins: (m) => `الضمان نشط · متبقي ${m} دقيقة`,
       pillExpired: 'انتهت فترة الضمان — يرجى تأمين حسابك فوراً',
+      pillExpiredNoSec: 'انتهت فترة الضمان',
       pillSecured: 'تم تأمين الحساب وتوثيق الضمان',
       heroSubActive: 'أكمل خطوات التأمين الأربع لتثبيت ضمانك وحماية حسابك',
+      heroSubActiveGaming: 'ضمان حسابات الألعاب سارٍ ومفعل تلقائياً حتى نهاية المدة المحددة',
+      heroSubActiveFollowers: 'ضمان تعويض النقص سارٍ ومفعل تلقائياً حتى نهاية المدة المحددة',
       heroSubExpired: 'انتهى وقت الـ 72 ساعة، يرجى تغيير بياناتك الآن وتأكيد التأمين',
+      heroSubExpiredNoSec: 'انتهت مدة الضمان المحددة لهذه الشهادة',
       heroSubSecured: 'تم حفظ إثبات تأمين الحساب بنجاح',
+      warrantyDurationDays: (d) => `مدة الضمان: ${d} يوم`,
+      warrantyDurationHours: (h) => `مدة الضمان: ${h} ساعة`,
+      autoSecuredGaming: 'الحساب مُسلّم ومؤمّن مسبقاً — خطوة التأمين مخفية والضمان سارٍ فوراً',
+      autoSecuredFollowers: 'تم إخفاء خطوة تأمين الحساب تلقائياً — عداد ضمان التعويض يعمل مباشرة الآن',
+      warrantyTypes: {
+        account_standard: 'ضمان الحساب الأساسي',
+        followers_boost: 'ضمان المتابعين وخدمات الدعم',
+        gaming_account: 'ضمان حسابات الألعاب'
+      },
+      warrantyTermsTitles: {
+        account_standard: 'شروط الضمان الأساسي',
+        followers_boost: 'شروط ضمان المتابعين وخدمات الدعم',
+        gaming_account: 'شروط ضمان حسابات الألعاب'
+      },
+      warrantyTermsBadge: 'الشروط المعتمدة',
       earlyBirdPrompt: (pts, hLeft) => `مكافأة التأمين السريع: أكمل الخطوات الأربع وأكّد التأمين خلال ${hLeft} ساعة لتربح +${pts} نقطة إضافية فوراً!`,
       earlyBirdWon: (pts) => `⚡ مبروك! حصلت على +${pts} نقطة مكافأة التأمين السريع خلال 24 ساعة`,
       checklistHeading: 'قائمة تأمين الحساب',
@@ -269,18 +291,40 @@
       // Warranty Countdown
       heroTitle: (h) => `${h}-Hour Warranty & Security Timer`,
       ringTotal: (h) => `${h}h`,
+      ringTotalDays: (d) => `${d}d`,
       ringSecured: 'Secured',
       ringExpired: 'Ended',
+      days: 'DAYS',
       hours: 'HOURS',
       mins: 'MINS',
       secs: 'SECS',
       pillActive: (h) => `Warranty Active · ${h}h Remaining`,
+      pillActiveDays: (d) => `Warranty Active · ${d}d Remaining`,
       pillActiveMins: (m) => `Warranty Active · ${m}m Remaining`,
       pillExpired: 'Warranty Period Elapsed — Secure Account Now',
+      pillExpiredNoSec: 'Warranty Period Ended',
       pillSecured: 'Account Secured & Verified',
       heroSubActive: 'Verify account changes to lock in your warranty',
+      heroSubActiveGaming: 'Gaming account warranty is live and active until expiration',
+      heroSubActiveFollowers: 'Refill & boost warranty countdown is live and active now',
       heroSubExpired: 'The 72-hour window has ended. Update your credentials & confirm below',
+      heroSubExpiredNoSec: 'The warranty period for this certificate has ended',
       heroSubSecured: 'Your security confirmation has been permanently recorded',
+      warrantyDurationDays: (d) => `Duration: ${d} Days`,
+      warrantyDurationHours: (h) => `Duration: ${h} Hours`,
+      autoSecuredGaming: 'Account delivered pre-secured — securing step hidden and warranty is active immediately',
+      autoSecuredFollowers: 'Account securing step hidden automatically — refill warranty timer is active now',
+      warrantyTypes: {
+        account_standard: 'Standard Account Warranty',
+        followers_boost: 'Followers & Boost Warranty',
+        gaming_account: 'Gaming Account Warranty'
+      },
+      warrantyTermsTitles: {
+        account_standard: 'Standard Warranty Terms',
+        followers_boost: 'Followers & Boost Warranty Terms',
+        gaming_account: 'Gaming Account Warranty Terms'
+      },
+      warrantyTermsBadge: 'Active Terms',
       earlyBirdPrompt: (pts, hLeft) => `Fast-Security Bonus: Complete & confirm all 4 steps within ${hLeft}h to earn +${pts} bonus points!`,
       earlyBirdWon: (pts) => `⚡ Bonus Unlocked! You earned +${pts} Early-Bird fast security points`,
       checklistHeading: 'Security Checklist',
@@ -617,16 +661,101 @@
 
   function formatHms(remSec) {
     const r = Math.max(0, Math.floor(remSec));
-    const h = Math.floor(r / 3600);
+    const d = Math.floor(r / 86400);
+    const h = Math.floor((r % 86400) / 3600);
     const m = Math.floor((r % 3600) / 60);
     const s = r % 60;
-    return (
+    const hms =
       String(h).padStart(2, '0') +
+      ':' +
+      String(m).padStart(2, '0') +
+      ':' +
+      String(s).padStart(2, '0');
+    if (d > 0) {
+      return d + (state.lang === 'ar' ? 'ي ' : 'd ') + hms;
+    }
+    const totalH = Math.floor(r / 3600);
+    return (
+      String(totalH).padStart(2, '0') +
       ':' +
       String(m).padStart(2, '0') +
       ':' +
       String(s).padStart(2, '0')
     );
+  }
+
+  function getWarrantyBadgeClass(wType) {
+    if (wType === 'gaming_account') return 'badge-emerald';
+    if (wType === 'followers_boost') return 'badge-sky';
+    return 'badge-brand';
+  }
+
+  function buildWarrantyHistoryMetaEl(item) {
+    const dict = t();
+    const wrap = document.createElement('div');
+    wrap.className = 'history-wt-meta';
+
+    const wType = item.warranty_type || 'account_standard';
+    const wBadge = document.createElement('span');
+    wBadge.className = 'badge ' + getWarrantyBadgeClass(wType);
+    const wLabel = dict.warrantyTypes[wType] || dict.warrantyTypes.account_standard;
+    const daysTxt =
+      wType === 'account_standard'
+        ? (item.warranty_hours || 72) + (state.lang === 'ar' ? 'س' : 'h')
+        : (item.warranty_days || Math.max(1, Math.round((item.warranty_hours || 72) / 24))) +
+          (state.lang === 'ar' ? ' يوم' : 'd');
+    wBadge.textContent = wLabel + ' · ' + daysTxt;
+    wrap.appendChild(wBadge);
+
+    if (item.warranty_title) {
+      const wtTitle = document.createElement('span');
+      wtTitle.className = 'history-wt-title';
+      wtTitle.textContent = item.warranty_title;
+      wrap.appendChild(wtTitle);
+    }
+    return wrap;
+  }
+
+  function renderWarrantyTermsCard(o) {
+    const card = $('warrantyTermsCard');
+    const list = $('warrantyTermsList');
+    const titleEl = $('warrantyTermsTitle');
+    const badgeEl = $('warrantyTermsBadge');
+    if (!card || !list) return;
+
+    const termsText = String(o.warranty_terms || '').trim();
+    if (!termsText) {
+      card.classList.add('hidden');
+      return;
+    }
+
+    const dict = t();
+    const wType = o.warranty_type || 'account_standard';
+    card.classList.remove('hidden', 'is-warranty-gaming', 'is-warranty-followers');
+    if (wType === 'gaming_account') card.classList.add('is-warranty-gaming');
+    else if (wType === 'followers_boost') card.classList.add('is-warranty-followers');
+
+    titleEl.textContent = dict.warrantyTermsTitles[wType] || dict.warrantyTermsTitles.account_standard;
+    badgeEl.textContent = dict.warrantyTermsBadge;
+
+    list.textContent = '';
+    const lines = termsText
+      .split(/\r?\n/)
+      .map((l) => l.replace(/^[•\-*\u2022]+\s*/, '').trim())
+      .filter(Boolean);
+
+    for (const line of lines) {
+      const li = document.createElement('li');
+      li.className = 'warranty-terms-item';
+      const bullet = document.createElement('span');
+      bullet.className = 'warranty-terms-bullet';
+      bullet.setAttribute('aria-hidden', 'true');
+      bullet.textContent = '•';
+      const span = document.createElement('span');
+      span.textContent = line;
+      li.append(bullet, span);
+      list.appendChild(li);
+    }
   }
 
   function buildSupportWaUrl(customMessage) {
@@ -957,6 +1086,8 @@
         title.className = 'order-row-title';
         title.textContent = item.product_name || item.service_title;
 
+        const wtMeta = buildWarrantyHistoryMetaEl(item);
+
         const dates = document.createElement('div');
         dates.className = 'order-dates-strip tabular-nums';
         const dBuy = document.createElement('span');
@@ -965,7 +1096,7 @@
         dExp.textContent = dict.histExpiryDate(formatDateSec(item.warranty_expires_at || item.expires_at));
         dates.append(dBuy, dExp);
 
-        main.append(top, title, dates);
+        main.append(top, title, wtMeta, dates);
         card.appendChild(main);
 
         const act = document.createElement('div');
@@ -1028,6 +1159,8 @@
         title.className = 'order-row-title';
         title.textContent = item.product_name || item.service_title;
 
+        const wtMeta = buildWarrantyHistoryMetaEl(item);
+
         const dates = document.createElement('div');
         dates.className = 'order-dates-strip tabular-nums';
         const dBuy = document.createElement('span');
@@ -1036,7 +1169,7 @@
         dExp.textContent = dict.histExpiryDate(formatDateSec(item.warranty_expires_at || item.expires_at));
         dates.append(dBuy, dExp);
 
-        main.append(top, title, dates);
+        main.append(top, title, wtMeta, dates);
         card.appendChild(main);
 
         const act = document.createElement('div');
@@ -1353,12 +1486,28 @@
     const o = state.order;
     const dict = t();
     const now = nowSynced();
-    const isSecured = Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed';
+    const requiresSecuring = o.requires_securing !== false && (o.warranty_type || 'account_standard') === 'account_standard';
+    const wType = o.warranty_type || 'account_standard';
+    const isSecured = requiresSecuring && (Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed');
     const warrantyHours = Number(o.warranty_hours || 72);
-    const totalSecs = Math.max(1, warrantyHours * 3600);
+    const warrantyDays = Number(o.warranty_days || Math.max(1, Math.round(warrantyHours / 24)));
+    const totalSecs = requiresSecuring ? Math.max(1, warrantyHours * 3600) : Math.max(1, warrantyDays * 86400);
     const rem = Math.max(0, o.warranty_expires_at - now);
 
-    const hrs = Math.floor(rem / 3600);
+    const showDaysUnit = !requiresSecuring;
+    $('timerDaysUnit').classList.toggle('hidden', !showDaysUnit);
+    $('timerDaysColon').classList.toggle('hidden', !showDaysUnit);
+
+    let days = 0;
+    let hrs = 0;
+    if (showDaysUnit) {
+      days = Math.floor(rem / 86400);
+      hrs = Math.floor((rem % 86400) / 3600);
+      $('tDays').textContent = String(days).padStart(2, '0');
+      $('lblDays').textContent = dict.days;
+    } else {
+      hrs = Math.floor(rem / 3600);
+    }
     const mins = Math.floor((rem % 3600) / 60);
     const secs = rem % 60;
 
@@ -1409,15 +1558,29 @@
 
       if (ring) ring.setAttribute('stroke-dashoffset', offset.toFixed(1));
       if (ringPct) ringPct.textContent = pctNum + '%';
-      if (ringSub) ringSub.textContent = dict.ringTotal(warrantyHours);
+      if (ringSub) {
+        ringSub.textContent = showDaysUnit ? dict.ringTotalDays(warrantyDays) : dict.ringTotal(warrantyHours);
+      }
 
-      $('heroPillText').textContent = hrs >= 1 ? dict.pillActive(hrs) : dict.pillActiveMins(Math.max(1, mins));
-      $('heroSub').textContent = dict.heroSubActive;
+      if (showDaysUnit && days >= 1) {
+        $('heroPillText').textContent = dict.pillActiveDays(days);
+      } else {
+        const totalRemHrs = Math.floor(rem / 3600);
+        $('heroPillText').textContent = totalRemHrs >= 1 ? dict.pillActive(totalRemHrs) : dict.pillActiveMins(Math.max(1, mins));
+      }
+
+      if (wType === 'gaming_account') {
+        $('heroSub').textContent = dict.heroSubActiveGaming;
+      } else if (wType === 'followers_boost') {
+        $('heroSub').textContent = dict.heroSubActiveFollowers;
+      } else {
+        $('heroSub').textContent = dict.heroSubActive;
+      }
     } else {
       heroCard.classList.add('is-expired');
       pill.classList.add('badge-danger');
-      $('heroPillText').textContent = dict.pillExpired;
-      $('heroSub').textContent = dict.heroSubExpired;
+      $('heroPillText').textContent = requiresSecuring ? dict.pillExpired : dict.pillExpiredNoSec;
+      $('heroSub').textContent = requiresSecuring ? dict.heroSubExpired : dict.heroSubExpiredNoSec;
       if (ring) {
         ring.classList.add('is-urgent');
         ring.setAttribute('stroke-dashoffset', String(RING_CIRCUMFERENCE));
@@ -1433,7 +1596,7 @@
     });
 
     const ebLeft = (o.early_bird_eligible_until || 0) - now;
-    const showEbPrompt = !isSecured && o.status !== 'disputed' && ebLeft > 0 && Boolean(o.loyalty);
+    const showEbPrompt = requiresSecuring && !isSecured && o.status !== 'disputed' && ebLeft > 0 && Boolean(o.loyalty);
     $('earlyBirdCallout').classList.toggle('hidden', !showEbPrompt);
     if (showEbPrompt) {
       const hLeft = Math.max(1, Math.ceil(ebLeft / 3600));
@@ -1622,14 +1785,47 @@
     $('hubContent').classList.add('hidden');
     $('orderContent').classList.remove('hidden');
 
+    const wType = o.warranty_type || 'account_standard';
+    const requiresSecuring = o.requires_securing !== false && wType === 'account_standard';
+    const warrantyDays = Number(o.warranty_days || Math.max(1, Math.round((o.warranty_hours || 72) / 24)));
+
     $('orderRefBadge').textContent = dict.orderPrefix + o.order_ref;
-    $('heroTitle').textContent = dict.heroTitle(o.warranty_hours || 72);
+
+    const heroCard = $('heroCard');
+    heroCard.classList.remove('is-warranty-gaming', 'is-warranty-followers');
+    if (wType === 'gaming_account') heroCard.classList.add('is-warranty-gaming');
+    else if (wType === 'followers_boost') heroCard.classList.add('is-warranty-followers');
+
+    const wtBadge = $('warrantyTypeBadge');
+    wtBadge.className = 'badge ' + getWarrantyBadgeClass(wType);
+    wtBadge.textContent = dict.warrantyTypes[wType] || dict.warrantyTypes.account_standard;
+
+    const durBadge = $('warrantyDurationBadge');
+    durBadge.textContent = requiresSecuring
+      ? dict.warrantyDurationHours(o.warranty_hours || 72)
+      : dict.warrantyDurationDays(warrantyDays);
+
+    if (!requiresSecuring) {
+      $('heroTitle').textContent = o.warranty_title || dict.warrantyTypes[wType] || o.service_title;
+    } else {
+      $('heroTitle').textContent = dict.heroTitle(o.warranty_hours || 72);
+    }
+
+    const autoBanner = $('autoSecuredBanner');
+    autoBanner.classList.toggle('hidden', requiresSecuring);
+    if (!requiresSecuring) {
+      $('autoSecuredBannerText').textContent =
+        wType === 'gaming_account' ? dict.autoSecuredGaming : dict.autoSecuredFollowers;
+    }
+
     $('serviceTypeLabel').textContent = dict.serviceTypes[o.service_type] || dict.serviceTypes.other;
     $('serviceTitleText').textContent = o.service_title;
     $('checklistHeading').textContent = dict.checklistHeading;
     $('noticeText').textContent = dict.notice;
 
-    const isSecured = Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed';
+    renderWarrantyTermsCard(o);
+
+    const isSecured = requiresSecuring && (Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed');
     const isDisputed = o.status === 'disputed';
     const locked = isSecured || isDisputed;
 
@@ -1639,56 +1835,59 @@
       $('disputedText').textContent = dict.disputedText;
     }
 
-    const doneCount = CHECKLIST_KEYS.filter((k) => Boolean(o.checklist[k])).length;
-    const fill = $('checklistBarFill');
-    setBarPercent(fill, doneCount * 25);
-    fill.classList.toggle('is-emerald', doneCount === 4);
-    $('checklistSummary').textContent = dict.progress(doneCount);
+    $('securingChecklistCard').classList.toggle('hidden', !requiresSecuring);
+    if (requiresSecuring) {
+      const doneCount = CHECKLIST_KEYS.filter((k) => Boolean(o.checklist[k])).length;
+      const fill = $('checklistBarFill');
+      setBarPercent(fill, doneCount * 25);
+      fill.classList.toggle('is-emerald', doneCount === 4);
+      $('checklistSummary').textContent = dict.progress(doneCount);
 
-    const stepLabels = dict.stepsByType[o.service_type] || dict.stepsByType.default;
-    const list = $('checklistCard');
-    list.textContent = '';
+      const stepLabels = dict.stepsByType[o.service_type] || dict.stepsByType.default;
+      const list = $('checklistCard');
+      list.textContent = '';
 
-    for (const key of CHECKLIST_KEYS) {
-      const checked = Boolean(o.checklist[key]);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'checklist-item' + (checked ? ' is-checked' : '');
-      btn.setAttribute('role', 'checkbox');
-      btn.setAttribute('aria-checked', checked ? 'true' : 'false');
-      btn.disabled = locked;
+      for (const key of CHECKLIST_KEYS) {
+        const checked = Boolean(o.checklist[key]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'checklist-item' + (checked ? ' is-checked' : '');
+        btn.setAttribute('role', 'checkbox');
+        btn.setAttribute('aria-checked', checked ? 'true' : 'false');
+        btn.disabled = locked;
 
-      const circle = document.createElement('span');
-      circle.className = 'check-circle';
-      circle.setAttribute('aria-hidden', 'true');
-      circle.textContent = checked ? '✓' : '';
+        const circle = document.createElement('span');
+        circle.className = 'check-circle';
+        circle.setAttribute('aria-hidden', 'true');
+        circle.textContent = checked ? '✓' : '';
 
-      const textWrap = document.createElement('span');
-      textWrap.className = 'check-text';
+        const textWrap = document.createElement('span');
+        textWrap.className = 'check-text';
 
-      const lbl = document.createElement('span');
-      lbl.className = 'check-label';
-      lbl.textContent = stepLabels[key];
+        const lbl = document.createElement('span');
+        lbl.className = 'check-label';
+        lbl.textContent = stepLabels[key];
 
-      const sub = document.createElement('span');
-      sub.className = 'check-status';
-      sub.textContent = checked ? dict.stepDone : dict.stepPending;
+        const sub = document.createElement('span');
+        sub.className = 'check-status';
+        sub.textContent = checked ? dict.stepDone : dict.stepPending;
 
-      textWrap.append(lbl, sub);
-      btn.append(circle, textWrap);
+        textWrap.append(lbl, sub);
+        btn.append(circle, textWrap);
 
-      if (!locked) {
-        btn.addEventListener('click', () => toggleChecklistItem(key, !checked));
+        if (!locked) {
+          btn.addEventListener('click', () => toggleChecklistItem(key, !checked));
+        }
+        list.appendChild(btn);
       }
-      list.appendChild(btn);
+
+      $('noticeBox').classList.toggle('hidden', isSecured || isDisputed);
+      $('confirmBtn').classList.toggle('hidden', isSecured);
+      $('confirmBtn').disabled = locked || doneCount < 4 || state.busy;
+      $('confirmBtnText').textContent = state.busy ? dict.confirming : dict.confirmBtn;
     }
 
-    $('noticeBox').classList.toggle('hidden', isSecured || isDisputed);
-    $('confirmBtn').classList.toggle('hidden', isSecured);
-    $('confirmBtn').disabled = locked || doneCount < 4 || state.busy;
-    $('confirmBtnText').textContent = state.busy ? dict.confirming : dict.confirmBtn;
-
-    $('securedCard').classList.toggle('hidden', !isSecured);
+    $('securedCard').classList.toggle('hidden', !requiresSecuring || !isSecured);
     if (isSecured) {
       $('securedTitle').textContent = dict.securedTitle;
       $('securedTimestamp').textContent = o.secured_at ? dict.securedAt(formatDateSec(o.secured_at)) : '';
