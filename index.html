@@ -260,6 +260,38 @@
             </button>
           </div>
 
+          <!-- Upgrade Pack 6: Verified Buyer Review Card -->
+          <section id="reviewCard" class="card review-card hidden" aria-live="polite">
+            <div class="card-header">
+              <div>
+                <h2 id="reviewCardTitle" class="card-title">★ قيّم تجربتك مع طلبك</h2>
+                <p id="reviewCardSub" class="card-caption"></p>
+              </div>
+              <span id="reviewStatusBadge" class="badge badge-amber hidden"></span>
+            </div>
+
+            <form id="reviewForm" class="review-form">
+              <div id="reviewStarsGroup" class="review-stars-row" role="radiogroup" aria-label="التقييم بالنجوم">
+                <button type="button" class="review-star-btn is-filled" data-star="1" aria-label="1 نجمة">★</button>
+                <button type="button" class="review-star-btn is-filled" data-star="2" aria-label="2 نجمتان">★</button>
+                <button type="button" class="review-star-btn is-filled" data-star="3" aria-label="3 نجوم">★</button>
+                <button type="button" class="review-star-btn is-filled" data-star="4" aria-label="4 نجوم">★</button>
+                <button type="button" class="review-star-btn is-filled" data-star="5" aria-label="5 نجوم">★</button>
+              </div>
+              <textarea id="reviewCommentInput" class="claim-textarea" rows="3" maxlength="500" minlength="5" required placeholder="شاركنا رأيك بتجربتك في متجر TopUpEs..."></textarea>
+              <div id="reviewFormError" class="callout callout-danger hidden" role="alert"></div>
+              <button id="reviewSubmitBtn" type="submit" class="btn btn-review btn-full">
+                <span id="reviewSubmitBtnText">إرسال التقييم الموثّق</span>
+              </button>
+            </form>
+
+            <div id="reviewSubmittedBox" class="review-submitted-box hidden">
+              <div id="reviewSubmittedStars" class="review-submitted-stars"></div>
+              <p id="reviewSubmittedComment" class="review-submitted-comment"></p>
+              <div id="reviewSubmittedMeta" class="card-caption"></div>
+            </div>
+          </section>
+
           <!-- Quick Navigation Cards (Warranty History & Permanent Hub) -->
           <div class="quick-nav-row">
             <button id="warrantyToHistoryBtn" type="button" class="btn btn-secondary btn-full">

@@ -17,6 +17,27 @@
     'sessions_logged_out'
   ];
 
+  function buildPortalContextHeader() {
+    try {
+      const sw = (window.screen && Number(window.screen.width)) || window.innerWidth || 0;
+      const sh = (window.screen && Number(window.screen.height)) || window.innerHeight || 0;
+      const bw = Math.round(sw / 100) * 100;
+      const bh = Math.round(sh / 100) * 100;
+      const tz =
+        (typeof Intl !== 'undefined' &&
+          Intl.DateTimeFormat &&
+          Intl.DateTimeFormat().resolvedOptions().timeZone) ||
+        'UTC';
+      return 'vp:' + bw + 'x' + bh + '|tz:' + String(tz).slice(0, 60);
+    } catch {
+      return 'vp:0x0|tz:UTC';
+    }
+  }
+
+  function portalHeaders(extra) {
+    return Object.assign({ 'X-Portal-Context': buildPortalContextHeader() }, extra || {});
+  }
+
   const DEFAULT_FORMULA = {
     min_eligible_qar: 50,
     unit_qar: 50,
@@ -303,7 +324,21 @@
         supplier: '2. تم الرفع للمورد وجارٍ المعالجة',
         resolved: '3. تم الحل / إغلاق التذكرة',
         rejected: 'تم إغلاق التذكرة (مرفوض)'
-      }
+      },
+      // Upgrade Pack 6: Verified Buyer Reviews
+      reviewTitle: (ref) => `★ قيّم تجربتك مع طلب #${ref}`,
+      reviewBonusSub: (pts) => `قيّم تجربتك واحصل على +${pts} نقطة ولاء مجانية فور اعتماد تقييمك!`,
+      reviewPlainSub: 'رأيك يهمنا ويساعد العملاء الآخرين على اختيار خدمات TopUpEs بثقة.',
+      reviewPlaceholder: 'مثال: تعامل سريع واستلمت طلبي خلال دقائق، يعطيكم العافية!',
+      reviewSubmitBtn: 'إرسال التقييم الموثّق',
+      reviewSubmitting: 'جاري الإرسال...',
+      reviewThanksTitle: '✓ شكراً لتقييمك!',
+      reviewThanksSub: 'تم حفظ تقييمك الموثّق بنجاح.',
+      reviewStatusPending: 'قيد المراجعة',
+      reviewStatusApproved: 'معتمد ومنشور',
+      reviewStatusHidden: 'تم الاستلام',
+      reviewBonusAwarded: (pts) => `✓ تمت إضافة +${pts} نقطة ولاء إلى رصيدك!`,
+      reviewSuccessToast: 'شكراً لتقييمك! سيتم مراجعته وإضافة نقاط المكافأة قريباً.'
     },
     en: {
       loading: 'Loading your details...',
@@ -568,7 +603,21 @@
         supplier: '2. Escalated to Supplier — In Progress',
         resolved: '3. Resolved / Ticket Closed',
         rejected: 'Ticket Closed (Rejected)'
-      }
+      },
+      // Upgrade Pack 6: Verified Buyer Reviews
+      reviewTitle: (ref) => `★ Rate Your Order #${ref}`,
+      reviewBonusSub: (pts) => `Share your experience and earn +${pts} free loyalty points once approved!`,
+      reviewPlainSub: 'Your verified feedback helps other customers shop with confidence.',
+      reviewPlaceholder: 'Example: Fast delivery and great support!',
+      reviewSubmitBtn: 'Submit Verified Review',
+      reviewSubmitting: 'Submitting...',
+      reviewThanksTitle: '✓ Thank you for your review!',
+      reviewThanksSub: 'Your verified review has been saved.',
+      reviewStatusPending: 'Under Review',
+      reviewStatusApproved: 'Approved & Published',
+      reviewStatusHidden: 'Received',
+      reviewBonusAwarded: (pts) => `✓ +${pts} bonus loyalty points credited to your balance!`,
+      reviewSuccessToast: 'Thank you for your review!'
     }
   };
 
@@ -610,6 +659,8 @@
     checklistChain: Promise.resolve(),
     redeemBusy: false,
     claimBusy: false,
+    reviewBusy: false,
+    selectedReviewStars: 5,
     lastRedemption: null,
     selectedPointsOrder: 100,
     selectedPointsHub: 100
@@ -1427,7 +1478,7 @@
       const qs = isHub ? '?c=' + encodeURIComponent(state.token) : '?t=' + encodeURIComponent(state.token);
       const res = await fetch(API_BASE + '/api/portal/loyalty/redeem' + qs, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: portalHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ points_requested: pts })
       });
       const data = await res.json().catch(() => ({}));
@@ -1979,7 +2030,7 @@
         API_BASE + '/api/portal/claims?t=' + encodeURIComponent(state.token),
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: portalHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         }
       );
@@ -2309,6 +2360,7 @@
 
     updateOrderCountdown();
     renderOrderClaimSection();
+    renderOrderReviewSection();
     renderOrderHistorySection();
     renderOrderLoyaltySection();
     renderOrderGuideSection();
@@ -2334,7 +2386,7 @@
             API_BASE + '/api/public/order/checklist?t=' + encodeURIComponent(state.token),
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: portalHeaders({ 'Content-Type': 'application/json' }),
               body: JSON.stringify({ [key]: nextValue })
             }
           );
@@ -2374,7 +2426,10 @@
     try {
       const res = await fetch(
         API_BASE + '/api/public/order/confirm?t=' + encodeURIComponent(state.token),
-        { method: 'POST' }
+        {
+          method: 'POST',
+          headers: portalHeaders()
+        }
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -2602,7 +2657,9 @@
       }
       $('loadingText').textContent = t().loading;
       try {
-        const res = await fetch(API_BASE + '/api/public/hub?c=' + encodeURIComponent(hubToken));
+        const res = await fetch(API_BASE + '/api/public/hub?c=' + encodeURIComponent(hubToken), {
+          headers: portalHeaders()
+        });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           showError(res.status === 404 ? t().notFound : (data.error || t().netErr));
@@ -2637,7 +2694,9 @@
     $('loadingText').textContent = t().loading;
 
     try {
-      const res = await fetch(API_BASE + '/api/public/order?t=' + encodeURIComponent(orderToken));
+      const res = await fetch(API_BASE + '/api/public/order?t=' + encodeURIComponent(orderToken), {
+        headers: portalHeaders()
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         showError(res.status === 404 ? t().notFound : (data.error || t().netErr));
@@ -2789,6 +2848,117 @@
   });
   $('certPrintBtn').addEventListener('click', () => window.print());
 
+  // Upgrade Pack 6: Verified Buyer Review Card Logic
+  function syncReviewStarsUI() {
+    const val = Number(state.selectedReviewStars || 5);
+    const group = $('reviewStarsGroup');
+    if (!group) return;
+    group.querySelectorAll('.review-star-btn').forEach((btn) => {
+      const s = Number(btn.getAttribute('data-star') || 0);
+      btn.classList.toggle('is-filled', s <= val);
+      btn.setAttribute('aria-checked', String(s === val));
+    });
+  }
+
+  function renderOrderReviewSection() {
+    const o = state.order;
+    const card = $('reviewCard');
+    if (!o || !card) return;
+    if (String(o.status || '').toLowerCase() === 'disputed') {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    const dict = t();
+    const existing = o.review || null;
+    const bonusPts = Number(o.review_bonus_points ?? 15);
+
+    if (existing) {
+      $('reviewCardTitle').textContent = dict.reviewThanksTitle;
+      $('reviewCardSub').textContent =
+        Number(existing.bonus_points_awarded || 0) > 0
+          ? dict.reviewBonusAwarded(existing.bonus_points_awarded)
+          : dict.reviewThanksSub;
+
+      const stBadge = $('reviewStatusBadge');
+      stBadge.classList.remove('hidden', 'badge-amber', 'badge-emerald');
+      if (existing.status === 'approved') {
+        stBadge.classList.add('badge-emerald');
+        stBadge.textContent = dict.reviewStatusApproved;
+      } else if (existing.status === 'hidden') {
+        stBadge.classList.add('badge-amber');
+        stBadge.textContent = dict.reviewStatusHidden;
+      } else {
+        stBadge.classList.add('badge-amber');
+        stBadge.textContent = dict.reviewStatusPending;
+      }
+
+      $('reviewForm').classList.add('hidden');
+      $('reviewSubmittedBox').classList.remove('hidden');
+      const rNum = Math.min(5, Math.max(1, Number(existing.rating || 5)));
+      $('reviewSubmittedStars').textContent = '★'.repeat(rNum) + '☆'.repeat(5 - rNum);
+      $('reviewSubmittedComment').textContent = existing.comment || '';
+      $('reviewSubmittedMeta').textContent = existing.display_name || '';
+      return;
+    }
+
+    $('reviewCardTitle').textContent = dict.reviewTitle(o.order_ref);
+    $('reviewCardSub').textContent = bonusPts > 0 ? dict.reviewBonusSub(bonusPts) : dict.reviewPlainSub;
+    $('reviewStatusBadge').classList.add('hidden');
+    $('reviewForm').classList.remove('hidden');
+    $('reviewSubmittedBox').classList.add('hidden');
+    $('reviewCommentInput').placeholder = dict.reviewPlaceholder;
+    $('reviewSubmitBtnText').textContent = state.reviewBusy ? dict.reviewSubmitting : dict.reviewSubmitBtn;
+    $('reviewSubmitBtn').disabled = state.reviewBusy;
+    syncReviewStarsUI();
+  }
+
+  async function submitVerifiedReview(e) {
+    e.preventDefault();
+    if (!state.order || state.reviewBusy) return;
+    const dict = t();
+    const errEl = $('reviewFormError');
+    errEl.classList.add('hidden');
+    const comment = $('reviewCommentInput').value.trim();
+    if (comment.length < 5) {
+      errEl.textContent = state.lang === 'en'
+        ? 'Please write at least 5 characters.'
+        : 'يرجى كتابة تعليق لا يقل عن 5 أحرف.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    state.reviewBusy = true;
+    $('reviewSubmitBtn').disabled = true;
+    $('reviewSubmitBtnText').textContent = dict.reviewSubmitting;
+
+    try {
+      const res = await fetch(API_BASE + '/api/portal/reviews?t=' + encodeURIComponent(state.token), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rating: Number(state.selectedReviewStars || 5),
+          comment
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || dict.netErr);
+      }
+      state.order.review = data.review;
+      $('reviewCommentInput').value = '';
+      renderOrderReviewSection();
+      showToast(dict.reviewSuccessToast);
+    } catch (err) {
+      errEl.textContent = err.message || dict.netErr;
+      errEl.classList.remove('hidden');
+    } finally {
+      state.reviewBusy = false;
+      $('reviewSubmitBtn').disabled = false;
+      $('reviewSubmitBtnText').textContent = dict.reviewSubmitBtn;
+    }
+  }
+
   // Smart Warranty Claims Modal Wiring
   $('openClaimModalBtn').addEventListener('click', openClaimModal);
   $('claimModalCloseBtn').addEventListener('click', closeClaimModal);
@@ -2797,6 +2967,21 @@
     if (e.target === $('claimModalOverlay')) closeClaimModal();
   });
   $('claimForm').addEventListener('submit', submitWarrantyClaim);
+
+  // Verified Buyer Review Wiring
+  const reviewStarsGroup = $('reviewStarsGroup');
+  if (reviewStarsGroup) {
+    reviewStarsGroup.querySelectorAll('.review-star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedReviewStars = Number(btn.getAttribute('data-star') || 5);
+        syncReviewStarsUI();
+      });
+    });
+  }
+  const reviewForm = $('reviewForm');
+  if (reviewForm) {
+    reviewForm.addEventListener('submit', submitVerifiedReview);
+  }
 
   init();
 })();
