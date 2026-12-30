@@ -2182,3 +2182,251 @@ body {
   font-weight: 600;
   color: var(--text-secondary);
 }
+
+/* ==========================================================================
+   Upgrade Pack 4: Smart Warranty Claims Modal & Live Status Timeline
+   (100% Pure CSS — Zero Inline Styles / Zero CSP Violations)
+   ========================================================================== */
+.claim-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-claim {
+  background: var(--bg-surface);
+  color: var(--brand);
+  border: 1.5px solid var(--brand);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-claim:hover:not(:disabled) {
+  background: var(--brand);
+  color: var(--text-inverse);
+}
+
+.claim-timeline-card {
+  border-inline-start: 3px solid var(--amber);
+}
+
+.claim-timeline-card.is-status-sent_to_supplier {
+  border-inline-start-color: #0284C7;
+}
+
+.claim-timeline-card.is-status-resolved {
+  border-inline-start-color: var(--emerald);
+}
+
+.claim-timeline-card.is-status-rejected {
+  border-inline-start-color: var(--danger);
+}
+
+.claim-head-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.claim-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.claim-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.claim-step-row.is-done {
+  background: var(--emerald-soft);
+  border-color: rgba(5, 150, 105, 0.28);
+  color: var(--emerald);
+}
+
+.claim-step-row.is-current {
+  background: rgba(2, 132, 199, 0.10);
+  border-color: rgba(2, 132, 199, 0.30);
+  color: #0369A1;
+}
+
+[data-theme="dark"] .claim-step-row.is-current {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38BDF8;
+}
+
+.claim-step-row.is-rejected {
+  background: var(--danger-soft);
+  border-color: rgba(220, 38, 38, 0.28);
+  color: var(--danger);
+}
+
+.claim-step-time {
+  font-size: 0.76rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.claim-resolution-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+}
+
+.claim-resolution-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.claim-resolution-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.claim-past-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.claim-past-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.82rem;
+}
+
+.claim-modal-dialog {
+  max-width: 560px;
+}
+
+.claim-modal-title {
+  margin-top: 6px;
+}
+
+.claim-modal-order-info {
+  margin: 6px 0 12px;
+}
+
+.claim-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.claim-fields-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.claim-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .claim-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.claim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.claim-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.claim-input,
+.claim-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.claim-input:focus,
+.claim-textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.claim-textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.6;
+}
+
+.claim-checkbox-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  background: rgba(2, 132, 199, 0.08);
+  cursor: pointer;
+}
+
+.claim-checkbox {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: #0284C7;
+}
+
+.claim-checkbox-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.claim-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}

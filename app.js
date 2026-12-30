@@ -266,6 +266,43 @@
           two_fa_enabled: 'تفعيل المصادقة الثنائية (2FA)',
           sessions_logged_out: 'تسجيل الخروج من جميع الأجهزة السابقة'
         }
+      },
+      // Upgrade Pack 4: Smart Warranty Claims
+      claimCtaBtn: 'طلب تعويض / الإبلاغ عن مشكلة',
+      claimModalTitles: {
+        followers_boost: 'نموذج تعويض المتابعين والخدمات',
+        gaming_account: 'نموذج بلاغ حسابات الألعاب',
+        account_standard: 'نموذج بلاغ ضمان الحساب'
+      },
+      claimOrderInfo: (title, ref) => `الطلب: ${title} — #${ref}`,
+      claimNeedSecureWarn: 'يرجى إكمال خطوات تأمين الحساب الأربع والضغط على «تأكيد تأمين الحساب» أولاً قبل فتح تذكرة ضمان.',
+      claimUsernameLabel: 'اسم المستخدم (اليوزر) المطلوب تعويضه *',
+      claimCurrentCountLabel: 'العدد الحالي (اختياري)',
+      claimCategoryLabel: 'نوع المشكلة *',
+      claimFollowersCatLabel: 'تصنيف المشكلة *',
+      claimPublicConfirmLabel: 'أؤكد أن الحساب عام (Public) ولم يتم تغيير اسم المستخدم خلال فترة الضمان',
+      claimDescLabel: 'تفاصيل إضافية *',
+      claimDescPlaceholder: 'اشرح المشكلة بوضوح (مثال: عدد النقص، رسالة الخطأ، أو وقت حدوث المشكلة)...',
+      claimSubmitBtn: 'إرسال طلب الضمان',
+      claimSubmitBoostBtn: 'إرسال طلب التعويض',
+      claimSubmitting: 'جاري الإرسال...',
+      claimCancelBtn: 'إلغاء',
+      claimCloseBtn: 'إغلاق',
+      claimSuccessToast: 'تم فتح تذكرة الضمان بنجاح! سيتابع فريقنا طلبك فوراً.',
+      claimTimelineTitle: 'متابعة حالة التذكرة المباشرة',
+      claimResolutionLabel: 'ملاحظة الدعم الفني للعميل:',
+      claimPastHistoryTitle: 'التذاكر السابقة على هذا الطلب',
+      claimStatusLabels: {
+        open: 'قيد المراجعة',
+        sent_to_supplier: 'تم الرفع للمورد',
+        resolved: 'تم التعويض',
+        rejected: 'مرفوض'
+      },
+      claimTimelineSteps: {
+        received: '1. تم استلام طلب التعويض',
+        supplier: '2. تم الرفع للمورد وجارٍ المعالجة',
+        resolved: '3. تم التعويض / إغلاق التذكرة',
+        rejected: 'تم إغلاق التذكرة (مرفوض)'
       }
     },
     en: {
@@ -494,8 +531,65 @@
           two_fa_enabled: 'Enable 2-Factor Authentication (2FA)',
           sessions_logged_out: 'Log Out of All Previous Devices'
         }
+      },
+      // Upgrade Pack 4: Smart Warranty Claims
+      claimCtaBtn: 'Request Refill / Report an Issue',
+      claimModalTitles: {
+        followers_boost: 'Followers & Services Refill Request',
+        gaming_account: 'Gaming Account Warranty Report',
+        account_standard: 'Account Warranty Claim Form'
+      },
+      claimOrderInfo: (title, ref) => `Order: ${title} — #${ref}`,
+      claimNeedSecureWarn: 'Please complete all 4 account security steps and confirm securing first before opening a warranty claim.',
+      claimUsernameLabel: 'Target Account Username *',
+      claimCurrentCountLabel: 'Current Count (Optional)',
+      claimCategoryLabel: 'Issue Category *',
+      claimFollowersCatLabel: 'Issue Category *',
+      claimPublicConfirmLabel: 'I confirm the account is Public and the username has not been changed during the warranty period',
+      claimDescLabel: 'Additional Details *',
+      claimDescPlaceholder: 'Describe the issue clearly (drop amount, error message, or timing)...',
+      claimSubmitBtn: 'Submit Warranty Claim',
+      claimSubmitBoostBtn: 'Submit Refill Request',
+      claimSubmitting: 'Submitting...',
+      claimCancelBtn: 'Cancel',
+      claimCloseBtn: 'Close',
+      claimSuccessToast: 'Your warranty claim has been submitted! Our support team will follow up shortly.',
+      claimTimelineTitle: 'Live Claim Status',
+      claimResolutionLabel: 'Support Team Note:',
+      claimPastHistoryTitle: 'Previous Claims on This Order',
+      claimStatusLabels: {
+        open: 'Under Review',
+        sent_to_supplier: 'Sent to Supplier',
+        resolved: 'Resolved / Compensated',
+        rejected: 'Rejected'
+      },
+      claimTimelineSteps: {
+        received: '1. Claim Received',
+        supplier: '2. Escalated to Supplier — In Progress',
+        resolved: '3. Resolved / Ticket Closed',
+        rejected: 'Ticket Closed (Rejected)'
       }
     }
+  };
+
+  const CLAIM_CATEGORIES_BY_TYPE = {
+    followers_boost: [
+      'نقص متابعين / تعويض',
+      'توقف الخدمة / لم تكتمل',
+      'أخرى'
+    ],
+    gaming_account: [
+      'بيانات الدخول لا تعمل',
+      'خلل فني في الحساب',
+      'توقف اللعبة / الاشتراك',
+      'أخرى'
+    ],
+    account_standard: [
+      'مشكلة تسجيل دخول',
+      'استرجاع الحساب',
+      'مشكلة إيميل / ربط',
+      'أخرى'
+    ]
   };
 
   const state = {
@@ -515,6 +609,7 @@
     checklistInFlight: 0,
     checklistChain: Promise.resolve(),
     redeemBusy: false,
+    claimBusy: false,
     lastRedemption: null,
     selectedPointsOrder: 100,
     selectedPointsHub: 100
@@ -1628,6 +1723,287 @@
       const hLeft = Math.max(1, Math.ceil(ebLeft / 3600));
       $('earlyBirdCalloutText').textContent = dict.earlyBirdPrompt(o.early_bird_bonus_points || 15, hLeft);
     }
+
+    // Live-hide the Claim CTA automatically the moment the warranty timer expires
+    const canOpenClaim =
+      rem > 0 &&
+      o.status !== 'expired' &&
+      o.status !== 'disputed' &&
+      o.status !== 'cancelled' &&
+      o.status !== 'closed' &&
+      !o.active_claim;
+    const ctaWrap = $('claimCtaWrap');
+    if (ctaWrap) {
+      ctaWrap.classList.toggle('hidden', !canOpenClaim);
+    }
+  }
+
+  function renderOrderClaimSection() {
+    const o = state.order;
+    if (!o) return;
+    const dict = t();
+    const now = nowSynced();
+    const rem = Math.max(0, (o.warranty_expires_at || 0) - now);
+    const activeClaim = o.active_claim || null;
+    const history = Array.isArray(o.claims_history) ? o.claims_history : [];
+    const primaryClaim = activeClaim || (history.length > 0 ? history[0] : null);
+
+    $('openClaimModalBtnText').textContent = dict.claimCtaBtn;
+
+    const canOpenClaim =
+      rem > 0 &&
+      o.status !== 'expired' &&
+      o.status !== 'disputed' &&
+      o.status !== 'cancelled' &&
+      o.status !== 'closed' &&
+      !activeClaim;
+    $('claimCtaWrap').classList.toggle('hidden', !canOpenClaim);
+
+    const card = $('claimTimelineCard');
+    if (!primaryClaim) {
+      card.classList.add('hidden');
+      return;
+    }
+
+    card.classList.remove(
+      'hidden',
+      'is-status-open',
+      'is-status-sent_to_supplier',
+      'is-status-resolved',
+      'is-status-rejected'
+    );
+    card.classList.add('is-status-' + (primaryClaim.status || 'open'));
+
+    $('claimTimelineTitle').textContent = dict.claimTimelineTitle;
+    $('claimTimelineSub').textContent = primaryClaim.issue_category || '';
+    $('claimTicketBadge').textContent = '#CLM-' + primaryClaim.id;
+
+    const stBadge = $('claimStatusBadge');
+    stBadge.textContent = dict.claimStatusLabels[primaryClaim.status] || primaryClaim.status;
+    stBadge.className =
+      'badge ' +
+      (primaryClaim.status === 'resolved'
+        ? 'badge-emerald'
+        : primaryClaim.status === 'rejected'
+          ? 'badge-danger'
+          : primaryClaim.status === 'sent_to_supplier'
+            ? 'badge-sky'
+            : 'badge-amber');
+
+    const stepsWrap = $('claimStepsWrap');
+    stepsWrap.textContent = '';
+
+    const makeStepRow = (label, stateCls, timeText) => {
+      const row = document.createElement('div');
+      row.className = 'claim-step-row' + (stateCls ? ' ' + stateCls : '');
+      const left = document.createElement('span');
+      const prefix =
+        stateCls === 'is-done'
+          ? '✓ '
+          : stateCls === 'is-current'
+            ? '● '
+            : stateCls === 'is-rejected'
+              ? '✕ '
+              : '○ ';
+      left.textContent = prefix + label;
+      row.appendChild(left);
+      if (timeText) {
+        const right = document.createElement('span');
+        right.className = 'claim-step-time tabular-nums';
+        right.textContent = timeText;
+        row.appendChild(right);
+      }
+      return row;
+    };
+
+    const st = primaryClaim.status;
+    const createdFmt = formatDateIso(primaryClaim.created_at);
+    const updatedFmt = formatDateIso(primaryClaim.updated_at);
+
+    if (st === 'rejected') {
+      stepsWrap.appendChild(makeStepRow(dict.claimTimelineSteps.received, 'is-done', createdFmt));
+      stepsWrap.appendChild(makeStepRow(dict.claimTimelineSteps.rejected, 'is-rejected', updatedFmt));
+    } else {
+      stepsWrap.appendChild(makeStepRow(dict.claimTimelineSteps.received, 'is-done', createdFmt));
+      const supState = st === 'sent_to_supplier' ? 'is-current' : st === 'resolved' ? 'is-done' : '';
+      stepsWrap.appendChild(
+        makeStepRow(
+          dict.claimTimelineSteps.supplier,
+          supState,
+          st === 'sent_to_supplier' || st === 'resolved' ? updatedFmt : ''
+        )
+      );
+      const resState = st === 'resolved' ? 'is-done' : '';
+      stepsWrap.appendChild(
+        makeStepRow(dict.claimTimelineSteps.resolved, resState, st === 'resolved' ? updatedFmt : '')
+      );
+    }
+
+    const resBox = $('claimResolutionBox');
+    const hasNote = Boolean(primaryClaim.resolution_note && String(primaryClaim.resolution_note).trim());
+    resBox.classList.toggle('hidden', !hasNote);
+    if (hasNote) {
+      $('claimResolutionLabel').textContent = dict.claimResolutionLabel;
+      $('claimResolutionText').textContent = primaryClaim.resolution_note;
+    }
+
+    const pastClaims = history.filter((c) => c.id !== primaryClaim.id);
+    const pastWrap = $('claimPastHistoryWrap');
+    pastWrap.classList.toggle('hidden', pastClaims.length === 0);
+    if (pastClaims.length > 0) {
+      $('claimPastHistoryTitle').textContent = dict.claimPastHistoryTitle;
+      const pastList = $('claimPastHistoryList');
+      pastList.textContent = '';
+      for (const pc of pastClaims) {
+        const row = document.createElement('div');
+        row.className = 'claim-past-row';
+        const info = document.createElement('span');
+        info.textContent = '#CLM-' + pc.id + ' · ' + pc.issue_category;
+        const badge = document.createElement('span');
+        badge.className =
+          'badge ' +
+          (pc.status === 'resolved' ? 'badge-emerald' : pc.status === 'rejected' ? 'badge-danger' : 'badge-silver');
+        badge.textContent = dict.claimStatusLabels[pc.status] || pc.status;
+        row.append(info, badge);
+        pastList.appendChild(row);
+      }
+    }
+  }
+
+  function openClaimModal() {
+    const o = state.order;
+    if (!o) return;
+    const dict = t();
+    const wType = o.warranty_type || 'account_standard';
+    const requiresSecuring = o.requires_securing !== false && wType === 'account_standard';
+    const isSecured = requiresSecuring && (Boolean(o.secured_at) || o.status === 'secured' || o.status === 'closed');
+
+    const badge = $('claimModalTypeBadge');
+    badge.className = 'badge ' + getWarrantyBadgeClass(wType);
+    badge.textContent = dict.warrantyTypes[wType] || dict.warrantyTypes.account_standard;
+
+    $('claimModalTitle').textContent = dict.claimModalTitles[wType] || dict.claimCtaBtn;
+    $('claimModalOrderInfo').textContent = dict.claimOrderInfo(o.warranty_title || o.service_title, o.order_ref);
+    $('claimModalCloseBtn').textContent = dict.claimCloseBtn;
+    $('claimCancelBtn').textContent = dict.claimCancelBtn;
+    $('claimDescLabel').textContent = dict.claimDescLabel;
+    $('claimDescInput').setAttribute('placeholder', dict.claimDescPlaceholder);
+    $('claimFormError').classList.add('hidden');
+    $('claimFormError').textContent = '';
+
+    const needsSecureNow = requiresSecuring && !isSecured;
+    $('claimNeedSecureWarn').classList.toggle('hidden', !needsSecureNow);
+    if (needsSecureNow) {
+      $('claimNeedSecureWarnText').textContent = dict.claimNeedSecureWarn;
+    }
+
+    const isFollowers = wType === 'followers_boost';
+    $('claimFollowersFields').classList.toggle('hidden', !isFollowers);
+    $('claimCategoryWrap').classList.toggle('hidden', isFollowers);
+
+    const cats = CLAIM_CATEGORIES_BY_TYPE[wType] || CLAIM_CATEGORIES_BY_TYPE.account_standard;
+    if (isFollowers) {
+      $('claimUsernameLabel').textContent = dict.claimUsernameLabel;
+      $('claimCurrentCountLabel').textContent = dict.claimCurrentCountLabel;
+      $('claimFollowersCatLabel').textContent = dict.claimFollowersCatLabel;
+      $('claimPublicConfirmLabel').textContent = dict.claimPublicConfirmLabel;
+      const sel = $('claimFollowersCatSelect');
+      sel.textContent = '';
+      for (const c of cats) {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      }
+      $('claimSubmitBtnText').textContent = dict.claimSubmitBoostBtn;
+    } else {
+      $('claimCategoryLabel').textContent = dict.claimCategoryLabel;
+      const sel = $('claimCategorySelect');
+      sel.textContent = '';
+      for (const c of cats) {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      }
+      $('claimSubmitBtnText').textContent = dict.claimSubmitBtn;
+    }
+
+    $('claimUsernameInput').value = '';
+    $('claimCurrentCountInput').value = '';
+    $('claimPublicConfirmCheck').checked = false;
+    $('claimDescInput').value = '';
+    $('claimSubmitBtn').disabled = state.claimBusy || needsSecureNow;
+
+    $('claimModalOverlay').classList.remove('hidden');
+  }
+
+  function closeClaimModal() {
+    $('claimModalOverlay').classList.add('hidden');
+  }
+
+  async function submitWarrantyClaim(e) {
+    e.preventDefault();
+    if (!state.order || state.claimBusy) return;
+    const o = state.order;
+    const dict = t();
+    const wType = o.warranty_type || 'account_standard';
+    const isFollowers = wType === 'followers_boost';
+    const errEl = $('claimFormError');
+    errEl.classList.add('hidden');
+    errEl.textContent = '';
+
+    const payload = {
+      token: state.token,
+      description: $('claimDescInput').value.trim()
+    };
+
+    if (isFollowers) {
+      payload.account_username = $('claimUsernameInput').value.trim();
+      payload.public_confirmed = $('claimPublicConfirmCheck').checked;
+      payload.issue_category = $('claimFollowersCatSelect').value;
+      const rawCnt = $('claimCurrentCountInput').value.trim();
+      if (rawCnt !== '') {
+        payload.current_count = Number(rawCnt);
+      }
+    } else {
+      payload.issue_category = $('claimCategorySelect').value;
+    }
+
+    state.claimBusy = true;
+    $('claimSubmitBtn').disabled = true;
+    $('claimSubmitBtnText').textContent = dict.claimSubmitting;
+
+    try {
+      const res = await fetch(
+        API_BASE + '/api/portal/claims?t=' + encodeURIComponent(state.token),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || dict.netErr);
+      }
+      state.order.active_claim = data.active_claim || data.claim || null;
+      if (Array.isArray(data.claims_history)) {
+        state.order.claims_history = data.claims_history;
+      } else if (data.claim) {
+        state.order.claims_history = [data.claim].concat(state.order.claims_history || []);
+      }
+      closeClaimModal();
+      renderOrderClaimSection();
+      showToast(dict.claimSuccessToast);
+    } catch (err) {
+      errEl.textContent = err.message || dict.netErr;
+      errEl.classList.remove('hidden');
+    } finally {
+      state.claimBusy = false;
+      $('claimSubmitBtn').disabled = false;
+      $('claimSubmitBtnText').textContent = isFollowers ? dict.claimSubmitBoostBtn : dict.claimSubmitBtn;
+    }
   }
 
   function renderOrderHistorySection() {
@@ -1932,6 +2308,7 @@
     }
 
     updateOrderCountdown();
+    renderOrderClaimSection();
     renderOrderHistorySection();
     renderOrderLoyaltySection();
     renderOrderGuideSection();
@@ -2411,6 +2788,15 @@
     if (e.target === $('certOverlay')) $('certOverlay').classList.add('hidden');
   });
   $('certPrintBtn').addEventListener('click', () => window.print());
+
+  // Smart Warranty Claims Modal Wiring
+  $('openClaimModalBtn').addEventListener('click', openClaimModal);
+  $('claimModalCloseBtn').addEventListener('click', closeClaimModal);
+  $('claimCancelBtn').addEventListener('click', closeClaimModal);
+  $('claimModalOverlay').addEventListener('click', (e) => {
+    if (e.target === $('claimModalOverlay')) closeClaimModal();
+  });
+  $('claimForm').addEventListener('submit', submitWarrantyClaim);
 
   init();
 })();

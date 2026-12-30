@@ -228,6 +228,38 @@
             </div>
           </section>
 
+          <!-- Upgrade Pack 4: Smart Warranty Claims CTA & Live Status Timeline -->
+          <section id="claimTimelineCard" class="card claim-timeline-card hidden" aria-live="polite">
+            <div class="card-header">
+              <div>
+                <h2 id="claimTimelineTitle" class="card-title">متابعة حالة التذكرة المباشرة</h2>
+                <p id="claimTimelineSub" class="card-caption"></p>
+              </div>
+              <div class="claim-head-badges">
+                <span id="claimTicketBadge" class="badge badge-amber tabular-nums"></span>
+                <span id="claimStatusBadge" class="badge badge-brand"></span>
+              </div>
+            </div>
+
+            <div id="claimStepsWrap" class="claim-steps-list"></div>
+
+            <div id="claimResolutionBox" class="claim-resolution-box hidden">
+              <strong id="claimResolutionLabel" class="claim-resolution-label">ملاحظة الدعم الفني للعميل:</strong>
+              <p id="claimResolutionText" class="claim-resolution-text"></p>
+            </div>
+
+            <div id="claimPastHistoryWrap" class="claim-past-wrap hidden">
+              <strong id="claimPastHistoryTitle" class="card-caption">التذاكر السابقة على هذا الطلب</strong>
+              <div id="claimPastHistoryList" class="list-stack"></div>
+            </div>
+          </section>
+
+          <div id="claimCtaWrap" class="claim-cta-wrap hidden">
+            <button id="openClaimModalBtn" type="button" class="btn btn-claim btn-full">
+              <span id="openClaimModalBtnText">طلب تعويض / الإبلاغ عن مشكلة</span>
+            </button>
+          </div>
+
           <!-- Quick Navigation Cards (Warranty History & Permanent Hub) -->
           <div class="quick-nav-row">
             <button id="warrantyToHistoryBtn" type="button" class="btn btn-secondary btn-full">
@@ -728,6 +760,70 @@
           <div id="certHashValue" class="cert-hash-code" dir="ltr"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Smart Warranty Claim / Refill Request Modal -->
+  <div id="claimModalOverlay" class="cert-overlay hidden">
+    <div class="cert-dialog claim-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+      <div class="card-header">
+        <div>
+          <span id="claimModalTypeBadge" class="badge badge-brand"></span>
+          <h2 id="claimModalTitle" class="card-title claim-modal-title">طلب تعويض / الإبلاغ عن مشكلة</h2>
+        </div>
+        <button id="claimModalCloseBtn" type="button" class="btn btn-secondary btn-sm">إغلاق</button>
+      </div>
+
+      <p id="claimModalOrderInfo" class="card-caption claim-modal-order-info"></p>
+
+      <div id="claimNeedSecureWarn" class="callout callout-amber hidden">
+        <span class="callout-icon" aria-hidden="true">⚠</span>
+        <p id="claimNeedSecureWarnText"></p>
+      </div>
+
+      <form id="claimForm" class="claim-form">
+        <!-- Followers Boost Specific Fields -->
+        <div id="claimFollowersFields" class="claim-fields-group hidden">
+          <div class="claim-field">
+            <label for="claimUsernameInput" id="claimUsernameLabel" class="claim-label">اسم المستخدم (اليوزر) المطلوب تعويضه *</label>
+            <input id="claimUsernameInput" type="text" class="claim-input" dir="ltr" maxlength="100" placeholder="@username">
+          </div>
+          <div class="claim-field-grid">
+            <div class="claim-field">
+              <label for="claimCurrentCountInput" id="claimCurrentCountLabel" class="claim-label">العدد الحالي (اختياري)</label>
+              <input id="claimCurrentCountInput" type="number" inputmode="numeric" min="0" step="1" class="claim-input tabular-nums" dir="ltr" placeholder="0">
+            </div>
+            <div class="claim-field">
+              <label for="claimFollowersCatSelect" id="claimFollowersCatLabel" class="claim-label">تصنيف المشكلة *</label>
+              <select id="claimFollowersCatSelect" class="claim-input"></select>
+            </div>
+          </div>
+          <label class="claim-checkbox-card" for="claimPublicConfirmCheck">
+            <input id="claimPublicConfirmCheck" type="checkbox" class="claim-checkbox">
+            <span id="claimPublicConfirmLabel" class="claim-checkbox-text">أؤكد أن الحساب عام (Public) ولم يتم تغيير اسم المستخدم خلال فترة الضمان</span>
+          </label>
+        </div>
+
+        <!-- Gaming / Standard Category Field -->
+        <div id="claimCategoryWrap" class="claim-field hidden">
+          <label for="claimCategorySelect" id="claimCategoryLabel" class="claim-label">نوع المشكلة *</label>
+          <select id="claimCategorySelect" class="claim-input"></select>
+        </div>
+
+        <div class="claim-field">
+          <label for="claimDescInput" id="claimDescLabel" class="claim-label">تفاصيل المشكلة *</label>
+          <textarea id="claimDescInput" class="claim-textarea" rows="4" maxlength="1000" required></textarea>
+        </div>
+
+        <div id="claimFormError" class="callout callout-danger hidden" role="alert"></div>
+
+        <div class="claim-form-actions">
+          <button id="claimSubmitBtn" type="submit" class="btn btn-primary btn-full">
+            <span id="claimSubmitBtnText">إرسال طلب الضمان</span>
+          </button>
+          <button id="claimCancelBtn" type="button" class="btn btn-secondary btn-full">إلغاء</button>
+        </div>
+      </form>
     </div>
   </div>
 
